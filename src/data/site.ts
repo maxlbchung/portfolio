@@ -1,17 +1,16 @@
 /** Global site identity + social links. */
 export const site = {
-  name: "Max Li-Bo Chung",
+  name: "Libo Dev",
   alias: "Libo Dev", // game-dev handle
   tagline: {
     ai: "AI engineer & cognitive systems student",
-    games: "AKA: LiboDev",
+    games: "Game dev and content creator",
   },
   location: "Vancouver, BC",
   email: "general@libo.dev",
   socials: {
     github: "https://github.com/maxlbchung",
     githubOrg: "https://github.com/Reodite",
-    linkedin: "https://www.linkedin.com/in/max-li-bo-chung/",
     itch: "https://libodev.itch.io/",
     youtube: "https://www.youtube.com/@LiboDev",
     playstore: "https://play.google.com/store/apps/details?id=dev.libo.BlindArcade",

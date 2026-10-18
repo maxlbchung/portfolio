@@ -1,6 +1,6 @@
-# maxlbchung — portfolio
+# Libo Dev — portfolio
 
-Personal site for Max Li-Bo Chung with two personalities, switched by the big
+Personal site for Libo Dev with two personalities, switched by the big
 toggle on the home page:
 
 | Mode | Theme | Pages |

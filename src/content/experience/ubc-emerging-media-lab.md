@@ -6,5 +6,4 @@ blurb: "UBC Emerging Media Lab"
 tech: ["Unity", "C#"]
 image: "EML-logo.jpg"
 ---
-
-Building emerging-media software with student and faculty teams at the lab.
+Building emerging-media software with in collaboration with faculty.

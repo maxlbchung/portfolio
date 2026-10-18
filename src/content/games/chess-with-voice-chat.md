@@ -11,5 +11,14 @@ links:
     url: "https://chess-vc.pages.dev/"
     icon: "carbon:game-console"
 ---
+Chess with a built-in voice channel for players who want to chat, strategize, or trash-talk across the board.
 
-Chess with a built-in voice channel for players who want to talk, strategize, or trash-talk across the board.
+Has 7 custom game modes:
+
+- Merge
+- Guerilla
+- Cash
+- Hero
+- Minesweeper
+- Setup
+- Secret Queen

@@ -20,7 +20,7 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
   <div class="hero">
     <div class="hero-text">
       <p class="hello">Hello, I'm</p>
-      <h1 class="name">Max Li-Bo Chung</h1>
+      <h1 class="name">{site.name}</h1>
       <p class="subtitle muted">
         <span class="only-ai">{site.tagline.ai}</span>
         <span class="only-games">{site.tagline.games}</span>
