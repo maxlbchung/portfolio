@@ -9,7 +9,6 @@ const jams = (await getCollection("jams")).sort((a, b) => b.data.date.localeComp
 
 <Layout title="Jams" mode="games" description="Game jam entries by Libo Dev.">
   <h1>Game Jams</h1>
-  <p class="muted intro">Weekend-sized games built against the clock. Jams are where half of my weirdest mechanics were born.</p>
   <div class="cards">
     {jams.map((jam) => <EntryCard {...jam.data} blurb={jam.data.game ?? jam.data.blurb} href={withBase(`/jams/${jam.id}`)} />)}
   </div>
@@ -17,6 +16,5 @@ const jams = (await getCollection("jams")).sort((a, b) => b.data.date.localeComp
 
 <style>
   h1 { font-size: calc(2.4rem * var(--display-scale, 1)); }
-  .intro { margin-top: 0.6rem; }
   .cards { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1.75rem; }
 </style>

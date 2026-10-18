@@ -7,9 +7,6 @@ import { videos } from "@/data/content";
 
 <Layout title="Videos" mode="games" description="Devlogs and videos by Libo Dev.">
   <h1>Videos</h1>
-  <p class="muted intro">
-    Devlogs on how the games get made — subscribe on <a class="text-link" href={site.socials.youtube} target="_blank" rel="noopener noreferrer">YouTube</a> to catch new ones.
-  </p>
 
   <div class="videos">
     {
@@ -43,9 +40,6 @@ import { videos } from "@/data/content";
 <style>
   h1 {
     font-size: calc(2.4rem * var(--display-scale, 1));
-  }
-  .intro {
-    margin-top: 0.6rem;
   }
   .videos {
     display: flex;
