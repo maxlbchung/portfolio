@@ -50,7 +50,7 @@ matching array (order doesn't matter):
 
 - `date` — sortable, `"YYYY-MM"` (or just `"YYYY"` if you don't know the
   month). Pages auto-sort newest-first on this.
-- `period` — the date text actually displayed ("July 2026", "2024 — Present").
+- `period` — the date text actually displayed ("July 2026", "2024 - Present").
 - `featured: true` — on a project or game Markdown entry, shows it on the home page.
 - `image` (optional) — on a project or game, a screenshot shown in the card:
   drop the file in `public/images/` and set `"image": "/images/foo.png"`

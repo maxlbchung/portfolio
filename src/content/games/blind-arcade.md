@@ -1,7 +1,7 @@
 ---
 title: "Blind Arcade"
 date: "2024-07"
-period: "July 2024 — Present"
+period: "July 2024 - Present"
 blurb: "An accessibility-first mobile arcade for the blind and visually impaired. The minigames are playable without any visuals! Relies on a solution involving a combination of motion tracking, spatial audio, and haptic feedback."
 tech: ["Android", "Unity"]
 featured: true

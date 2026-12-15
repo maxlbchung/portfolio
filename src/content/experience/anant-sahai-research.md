@@ -1,7 +1,7 @@
 ---
 title: "AI Research"
 date: "2026-08"
-period: "June 2026 — August 2026"
+period: "June 2026 - August 2026"
 blurb: "Anant Sahai, Qualcomm Chair Professor of EECS at UC Berkeley"
 tech: ["AI Engineering", "Agent Orchestration", "LLM Skills"]
 image: "/images/ai-research-logo.png"
