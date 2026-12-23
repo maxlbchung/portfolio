@@ -118,6 +118,12 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
     font-size: 1rem;
   }
 
+  @media (min-width: 701px) {
+    .about {
+      margin-inline: auto;
+      width: 90%;
+    }
+  }
   .bio + .bio {
     margin-top: 0.9rem;
   }
