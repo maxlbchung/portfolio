@@ -110,9 +110,11 @@ const techIcons: Record<string, string> = {
       min-height: 0;
       transform: none;
     }
-    /* full card width at the image's own proportions: no crop, no stretch */
+    /* grows until it hits the card's width or this height, whichever comes
+       first; object-fit: contain keeps it uncropped and unstretched */
     .preview-media img {
       height: auto;
+      max-height: 57vw;
       position: static;
     }
 
