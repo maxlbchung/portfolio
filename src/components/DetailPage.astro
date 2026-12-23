@@ -58,11 +58,12 @@ const externalLinks = links.filter((link) => !youtubeId(link.url));
 </script>
 
 <style>
-  .back { align-items: center; display: inline-flex; gap: .35rem; margin-bottom: 1.5rem; }
+  .back { align-items: center; display: inline-flex; gap: .35rem; margin-bottom: calc(var(--group-gap) * 0.6); }
   h1 { font-size: calc(2.2rem * var(--display-scale, 1)); }
   .meta { margin-top: .5rem; }
   .chips, .links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
-  .prose { margin-top: 1.5rem; }
+  .links { margin-top: var(--group-gap); }
+  .prose { margin-top: var(--group-gap); }
   .prose :global(p) { margin-bottom: .9rem; }
   .prose :global(h2) { margin: 1.75rem 0 .5rem; }
   .prose :global(h2) { font-size: calc(1.4rem * var(--display-scale, 1)); }
@@ -77,13 +78,13 @@ const externalLinks = links.filter((link) => !youtubeId(link.url));
   .prose :global(blockquote) { border-left: 3px solid var(--accent); color: var(--muted); margin: 0 0 .9rem; padding-left: 1rem; }
   .prose :global(img) { border: 2px solid var(--border); }
   :global(.award) { align-items: center; color: var(--accent); display: flex; gap: .4rem; margin-top: .8rem; }
-  .hero-frame { border: 1px solid var(--border); line-height: 0; margin: 1.5rem auto 0; max-width: 100%; position: relative; width: fit-content; }
+  .hero-frame { border: 1px solid var(--border); line-height: 0; margin: var(--group-gap) auto 0; max-width: 100%; position: relative; width: fit-content; }
   .hero-frame img { display: block; height: auto; max-height: 360px; max-width: 100%; object-fit: contain; width: auto; }
   html[data-mode="ai"] .hero-frame::before, html[data-mode="ai"] .hero-frame::after { background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1; position: absolute; }
   html[data-mode="ai"] .hero-frame::before { content: "+"; left: -.32em; top: -.55em; }
   html[data-mode="ai"] .hero-frame::after { bottom: -.55em; content: "+"; right: -.32em; }
   html[data-mode="games"] .hero-frame { border-width: 3px; box-shadow: var(--shadow-card); }
-  .video-frame { aspect-ratio: 16 / 9; border: 3px solid var(--border); box-shadow: var(--shadow-card); margin-top: 1.5rem; overflow: hidden; width: 100%; }
+  .video-frame { aspect-ratio: 16 / 9; border: 3px solid var(--border); box-shadow: var(--shadow-card); margin-top: var(--group-gap); overflow: hidden; width: 100%; }
   .video-frame iframe { border: 0; height: 100%; width: 100%; }
   :global(.detail-subheading) { font-size: calc(1.35rem * var(--display-scale, 1)); margin-top: 1.25rem; }
   :global(.theme) { align-items: center; color: var(--accent-2); display: flex; gap: .4rem; margin-top: .75rem; }

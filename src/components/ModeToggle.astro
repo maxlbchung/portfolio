@@ -29,7 +29,8 @@ import { Icon } from "astro-icon/components";
   .toggle-wrap {
     display: flex;
     justify-content: center;
-    margin: 1.75rem 0 2rem;
+    /* sits closer to the description it switches */
+    margin: var(--group-gap) 0 calc(var(--group-gap) * 0.6);
   }
 
   .toggle {

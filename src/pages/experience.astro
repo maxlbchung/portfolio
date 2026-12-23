@@ -35,7 +35,7 @@ const experience = (await getCollection("experience")).sort((a, b) => b.data.dat
 
 <style>
   h1 { font-size: calc(2.4rem * var(--display-scale, 1)); }
-  .cards { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1.75rem; }
+  .cards { display: flex; flex-direction: column; gap: 1.25rem; margin-top: var(--group-gap); }
   .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .stack-group { margin-top: 0.9rem; }
   .stack-group h3 { font-size: calc(1.05rem * var(--display-scale, 1)); margin-bottom: 0.4rem; }
