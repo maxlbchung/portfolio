@@ -22,17 +22,15 @@ interface EntryData {
 
 interface Props {
   entry: EntryData;
-  mode: "ai" | "games";
   backPath: string;
   backLabel: string;
 }
 
-const { entry, mode, backPath, backLabel } = Astro.props;
+const { entry, backPath, backLabel } = Astro.props;
 ---
 
 <DetailPage
   title={entry.title}
-  mode={mode}
   description={entry.blurb}
   backPath={backPath}
   backLabel={backLabel}

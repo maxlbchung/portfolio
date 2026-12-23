@@ -20,9 +20,9 @@ interface Props {
   title?: string;
   description?: string;
   /**
-   * "ai" | "games"  → this page belongs to one mode; visiting it switches the
-   *                   whole site into that mode (and theme) before first paint.
-   * "auto"          → the page (home) respects the visitor's stored mode.
+   * "auto"          → the page respects the visitor's stored mode (default).
+   * "ai" | "games"  → an entry link (/ai, /game) that switches the whole site
+   *                   into that mode (and theme) before first paint.
    */
   mode?: "ai" | "games" | "auto";
   class?: string;
@@ -70,8 +70,8 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
     <ClientRouter />
     <!--
       Mode resolution — runs before first paint to avoid a theme flash.
-      Pages with a fixed mode force it (and persist it); the home page
-      restores the visitor's last choice, defaulting to "ai".
+      Entry links with a fixed mode force it (and persist it); every other
+      page restores the visitor's last choice, defaulting to "ai".
       Client-side navigations are handled in the astro:after-swap listener
       below, since this inline script only runs on full page loads.
     -->
@@ -213,14 +213,17 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
   // full page loads: fade in (html.boot CSS) + type the title out
   typeHeading();
 
-  // Detail pages remember the exact list position that opened them. Using
-  // delegated handlers keeps this working after Astro client-side swaps.
+  // Detail pages remember the exact list position (and filters) that opened
+  // them. Using delegated handlers keeps this working after Astro client-side
+  // swaps; capturing lets the back link be updated before the router reads it.
+  // The host may add a trailing slash on full loads, so paths ignore it.
+  const trimPath = (path: string) => path.replace(/\/$/, "") || "/";
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
     const detailLink = target.closest<HTMLAnchorElement>("[data-detail-link]");
     if (detailLink) {
       try {
-        sessionStorage.setItem("portfolio:return-scroll", JSON.stringify({ path: location.pathname, y: window.scrollY }));
+        sessionStorage.setItem("portfolio:return-scroll", JSON.stringify({ path: trimPath(location.pathname), search: location.search, y: window.scrollY }));
       } catch {}
       return;
     }
@@ -228,15 +231,18 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
     if (returnLink) {
       try {
         const saved = sessionStorage.getItem("portfolio:return-scroll");
-        if (saved) sessionStorage.setItem("portfolio:restore-scroll", saved);
+        if (!saved) return;
+        sessionStorage.setItem("portfolio:restore-scroll", saved);
+        const { path, search } = JSON.parse(saved);
+        if (trimPath(returnLink.pathname) === path) returnLink.search = search ?? "";
       } catch {}
     }
-  });
+  }, true);
 
   const restoreScroll = () => {
     try {
       const saved = JSON.parse(sessionStorage.getItem("portfolio:restore-scroll") ?? "null");
-      if (!saved || saved.path !== location.pathname) return;
+      if (!saved || saved.path !== trimPath(location.pathname)) return;
       sessionStorage.removeItem("portfolio:restore-scroll");
       requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, saved.y)));
     } catch {}
@@ -257,7 +263,6 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
 
   document.addEventListener("astro:after-swap", () => {
     const html = document.documentElement;
-    const modeSwap = html.classList.contains("mode-swap");
     html.classList.remove("mode-swap");
     html.classList.remove("boot"); // the boot fade is for full loads only
     html.classList.add("js");
@@ -273,7 +278,7 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
     try {
       localStorage.setItem("mode", m);
     } catch {}
-    if (!modeSwap) typeHeading();
+    typeHeading();
     restoreScroll();
   });
 

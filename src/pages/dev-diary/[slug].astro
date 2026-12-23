@@ -11,6 +11,6 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<EntryDetailPage entry={post.data} mode="ai" backPath="/dev-diary" backLabel="Dev Diary">
+<EntryDetailPage entry={post.data} backPath="/dev-diary" backLabel="Dev Diary">
   <Content />
 </EntryDetailPage>

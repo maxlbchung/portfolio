@@ -7,7 +7,7 @@ import { withBase } from "@/lib/url";
 const posts = (await getCollection("diary")).sort((a, b) => b.data.date.localeCompare(a.data.date));
 ---
 
-<Layout title="Dev Diary" mode="ai" description="Notes on AI projects, research, and building things.">
+<Layout title="Dev Diary" description="Notes on AI projects, research, and building things.">
   <h1>Dev Diary</h1>
   <div class="cards">
     {posts.map((post) => <EntryCard {...post.data} href={withBase(`/dev-diary/${post.id}`)} />)}

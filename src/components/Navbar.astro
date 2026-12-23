@@ -3,59 +3,49 @@ import { Icon } from "astro-icon/components";
 import { nav } from "@/data/site";
 import { withBase } from "@/lib/url";
 
-const { pathname } = Astro.url;
-// /ai and /game are alternate entry routes to the home page — Home is active there.
-const pathWithoutTrailingSlash = pathname.replace(/\/$/, "");
-const homeAliases = [withBase("/ai"), withBase("/game")].map((path) => path.replace(/\/$/, ""));
-const normalized = homeAliases.includes(pathWithoutTrailingSlash) ? withBase("/") : pathname;
-const current = (path: string) =>
-  normalized.replace(/\/$/, "") === withBase(path).replace(/\/$/, "");
-const modes = ["ai", "games"] as const;
+const trim = (path: string) => path.replace(/\/$/, "") || "/";
+const pathname = trim(Astro.url.pathname);
+const items = nav.map(({ path, label, aliases = [] }) => {
+  const paths = [path, ...aliases].map((p) => trim(withBase(p)));
+  // Section links also cover their detail pages; Home only matches exactly.
+  const active = paths.some((p) => pathname === p || (path !== "/" && pathname.startsWith(`${p}/`)));
+  return { href: withBase(path), label, paths: paths.join(" "), exact: path === "/", active };
+});
 ---
 
 <!-- transition:persist keeps the navbar (and its sliding highlight) alive
      across client-side navigations so it can glide to the new active item. -->
 <header transition:persist="site-nav">
   <div class="nav-box" id="nav-box">
-    <!-- Two nav sets; CSS shows the one matching html[data-mode] -->
-    {
-      modes.map((m) => (
-        <nav class={m === "ai" ? "only-ai" : "only-games"} data-nav={m} aria-label={`${m} navigation`}>
-          {nav[m].map(({ path, label }) => (
-            <a
-              href={withBase(path)}
-              data-path={withBase(path).replace(/\/$/, "") || "/"}
-              data-exact={path === "/" ? "true" : undefined}
-              class={current(path) ? "active" : ""}
-              aria-current={current(path) ? "page" : undefined}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      ))
-    }
+    <nav aria-label="Main navigation">
+      {
+        items.map(({ href, label, paths, exact, active }) => (
+          <a
+            href={href}
+            data-paths={paths}
+            data-exact={exact ? "true" : undefined}
+            class={active ? "active" : ""}
+            aria-current={active ? "page" : undefined}
+          >
+            {label}
+          </a>
+        ))
+      }
+    </nav>
 
     <!-- Sliding highlight card + an inverted-color copy of the labels,
          clipped to the highlight's rect so text inverts as it passes. -->
     <div id="nav-pill" aria-hidden="true"></div>
-    {
-      modes.map((m) => (
-        <div class:list={["nav-overlay", m === "ai" ? "only-ai" : "only-games"]} data-overlay={m} aria-hidden="true">
-          {nav[m].map(({ path, label }) => (
-            <span data-path={withBase(path).replace(/\/$/, "") || "/"}>{label}</span>
-          ))}
-        </div>
-      ))
-    }
+    <div class="nav-overlay" aria-hidden="true">
+      {items.map(({ label }) => <span>{label}</span>)}
+    </div>
   </div>
 
   <button
     id="mode-swap"
     type="button"
-    title="Switch between AI and games"
-    aria-label="Switch between AI and games"
-    data-home={withBase("/")}
+    title="Switch between the AI and games themes"
+    aria-label="Switch between the AI and games themes"
   >
     <Icon name="carbon:arrows-horizontal" size={14} aria-hidden="true" />
     <span class="only-ai">games?</span>
@@ -191,7 +181,7 @@ const modes = ["ai", "games"] as const;
 
   /* Small screens: the swap button joins the flex row, drops its label
      (icon only), and everything tightens so all items + button fit. */
-  @media (max-width: 560px) {
+  @media (max-width: 720px) {
     header {
       gap: 0.3rem;
       padding: 0 0.4rem;
@@ -205,52 +195,36 @@ const modes = ["ai", "games"] as const;
     }
     nav,
     .nav-overlay {
-      font-size: 0.78rem;
-      gap: 0.25rem;
+      /* scales with the viewport so all five items fit down to 320px */
+      font-size: clamp(0.58rem, calc((100vw - 6.25rem) / 22.5), 0.85rem);
+      gap: 0.15rem;
     }
     nav a,
     .nav-overlay span {
-      padding: 0.15rem 0.35rem;
+      padding: 0.15rem 0.2rem;
     }
   }
-  @media (max-width: 360px) {
+  @media (min-width: 480px) and (max-width: 720px) {
     nav,
     .nav-overlay {
-      font-size: 0.72rem;
-      gap: 0.2rem;
+      gap: 0.3rem;
     }
     nav a,
     .nav-overlay span {
-      padding: 0.12rem 0.25rem;
+      padding: 0.15rem 0.45rem;
     }
   }
 </style>
 
 <script>
   // ── Sliding nav highlight ─────────────────────────────────────────────
-  // Finds the active link in the visible nav set, glides the filled card
-  // under it, and clips the inverted overlay to it so the label inverts.
-  const currentPath = () => {
-    let p = window.location.pathname.replace(/\/$/, "");
-    // /ai and /game are alternate entry routes to the home page
-    if (p.endsWith("/ai")) p = p.slice(0, -3);
-    if (p.endsWith("/game")) p = p.slice(0, -5);
-    return p === "" ? "/" : p;
-  };
-
+  // Finds the active link, glides the filled card under it, and clips the
+  // inverted overlay to it so the label inverts.
   const findActive = (nav: Element) => {
-    const path = currentPath();
-    let match: HTMLAnchorElement | null = null;
-    let prefix: HTMLAnchorElement | null = null;
-    nav.querySelectorAll<HTMLAnchorElement>("a[data-path]").forEach((a) => {
-      const p = a.dataset.path!;
-      if (path === p) match = a;
-      // longest-prefix match keeps e.g. /dev-diary/<post> on "Dev Diary";
-      // the home link only matches exactly (every page shares its prefix)
-      else if (!a.dataset.exact && path.startsWith(`${p}/`) && p.length > (prefix?.dataset.path?.length ?? 0))
-        prefix = a;
-    });
-    return match ?? prefix;
+    const path = window.location.pathname.replace(/\/$/, "") || "/";
+    return [...nav.querySelectorAll<HTMLAnchorElement>("a[data-paths]")].find((a) =>
+      a.dataset.paths!.split(" ").some((p) => path === p || (!a.dataset.exact && path.startsWith(`${p}/`))),
+    );
   };
 
   let firstPlace = true;
@@ -259,10 +233,9 @@ const modes = ["ai", "games"] as const;
     const pill = document.getElementById("nav-pill");
     if (!box || !pill) return;
 
-    const navEl = [...box.querySelectorAll<HTMLElement>("nav[data-nav]")].find((n) => n.offsetParent !== null);
-    if (!navEl) return;
-    const overlay = box.querySelector<HTMLElement>(`.nav-overlay[data-overlay="${navEl.dataset.nav}"]`);
-    if (!overlay) return;
+    const navEl = box.querySelector<HTMLElement>("nav");
+    const overlay = box.querySelector<HTMLElement>(".nav-overlay");
+    if (!navEl || !overlay) return;
 
     const skipAnim = firstPlace;
     firstPlace = false;
@@ -273,17 +246,13 @@ const modes = ["ai", "games"] as const;
       requestAnimationFrame(() => (el.style.transition = ""));
     };
 
-    // refresh active link styling (both nav sets stay in sync)
-    box.querySelectorAll<HTMLElement>("nav[data-nav]").forEach((n) => {
-      const active = findActive(n);
-      n.querySelectorAll("a").forEach((a) => {
-        a.classList.toggle("active", a === active);
-        if (a === active) a.setAttribute("aria-current", "page");
-        else a.removeAttribute("aria-current");
-      });
+    const active = findActive(navEl);
+    navEl.querySelectorAll("a").forEach((a) => {
+      a.classList.toggle("active", a === active);
+      if (a === active) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
 
-    const active = findActive(navEl);
     if (!active) {
       pill.style.opacity = "0";
       setNow(overlay, () => (overlay.style.clipPath = "inset(0 100% 0 0)"));
@@ -309,7 +278,7 @@ const modes = ["ai", "games"] as const;
   document.addEventListener("astro:page-load", () => place());
   window.addEventListener("resize", () => place());
   document.fonts?.addEventListener("loadingdone", () => place());
-  // re-measure when the AI/games mode flips (the visible nav set changes)
+  // re-measure when the AI/games mode flips (label widths change with the font)
   new MutationObserver(() => place()).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-mode"],
@@ -320,17 +289,7 @@ const modes = ["ai", "games"] as const;
   document.addEventListener("click", (e) => {
     const swap = (e.target as HTMLElement).closest<HTMLElement>("#mode-swap");
     if (!swap) return;
-    const html = document.documentElement;
-    const next = html.dataset.mode === "ai" ? "games" : "ai";
-    try {
-      localStorage.setItem("mode", next);
-    } catch {}
-    const home = swap.dataset.home ?? "/";
-    // Run the conversion sweep everywhere; off the home page it also
-    // carries the destination, and ModeSweep navigates home under cover.
-    const onHome = currentPath() === (home.replace(/\/$/, "") || "/");
-    document.dispatchEvent(
-      new CustomEvent("libo:modeswap", { detail: { next, href: onHome ? undefined : home } }),
-    );
+    const next = document.documentElement.dataset.mode === "ai" ? "games" : "ai";
+    document.dispatchEvent(new CustomEvent("libo:modeswap", { detail: { next } }));
   });
 </script>

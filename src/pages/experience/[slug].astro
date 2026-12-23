@@ -4,6 +4,6 @@ import EntryDetailPage from "@/components/EntryDetailPage.astro";
 export async function getStaticPaths() { return (await getCollection("experience")).map((entry) => ({ params: { slug: entry.id }, props: { entry } })); }
 const { entry } = Astro.props; const { Content } = await render(entry);
 ---
-<EntryDetailPage entry={entry.data} mode="ai" backPath="/experience" backLabel="Experience">
+<EntryDetailPage entry={entry.data} backPath="/experience" backLabel="Experience">
   <Content />
 </EntryDetailPage>

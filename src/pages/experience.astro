@@ -9,7 +9,7 @@ import { withBase } from "@/lib/url";
 const experience = (await getCollection("experience")).sort((a, b) => b.data.date.localeCompare(a.data.date));
 ---
 
-<Layout title="Experience" mode="ai" description="Research, work, and education of Libo Dev.">
+<Layout title="Experience" description="Research, work, and education of Libo Dev.">
   <h1>Experience</h1>
   <div class="cards">
     {experience.map((item) => <EntryCard {...item.data} href={withBase(`/experience/${item.id}`)} />)}
