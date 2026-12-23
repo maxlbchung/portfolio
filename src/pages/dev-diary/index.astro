@@ -1,20 +1,28 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EntryCard from "@/components/EntryCard.astro";
+import { Icon } from "astro-icon/components";
+import { site } from "@/data/site";
 import { getCollection } from "astro:content";
 import { withBase } from "@/lib/url";
 
 const posts = (await getCollection("diary")).sort((a, b) => b.data.date.localeCompare(a.data.date));
 ---
 
-<Layout title="Dev Diary" description="Notes on AI projects, research, and building things.">
+<Layout title="Dev Diary" description="Devlogs, videos, and notes on AI projects, research, and building things.">
   <h1>Dev Diary</h1>
   <div class="cards">
     {posts.map((post) => <EntryCard {...post.data} href={withBase(`/dev-diary/${post.id}`)} />)}
   </div>
+
+  <a href={site.socials.youtube} target="_blank" rel="noopener noreferrer" class="btn more">
+    <Icon name="simple-icons:youtube" size={15} aria-hidden="true" />
+    <span>Libo Dev on YouTube</span>
+  </a>
 </Layout>
 
 <style>
   h1 { font-size: calc(2.4rem * var(--display-scale, 1)); }
   .cards { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1.75rem; }
+  .more { margin-top: 1.5rem; }
 </style>
