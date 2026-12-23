@@ -11,7 +11,7 @@ export default defineConfig({
   base: "/",
   trailingSlash: "never",
   // Prefetch every internal link as soon as a page loads (the intro plays
-  // over it), so page swaps — including the other mode's pages — are instant.
+  // over it), so page swaps are instant.
   prefetch: { prefetchAll: true, defaultStrategy: "load" },
   integrations: [icon()],
 });

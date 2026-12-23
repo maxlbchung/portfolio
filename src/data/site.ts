@@ -17,18 +17,14 @@ export const site = {
   },
 };
 
-/** Navigation per mode. */
-export const nav = {
-  ai: [
-    { path: "/", label: "Home" },
-    { path: "/projects", label: "Projects" },
-    { path: "/experience", label: "Experience" },
-    { path: "/dev-diary", label: "Dev Diary" },
-  ],
-  games: [
-    { path: "/", label: "Home" },
-    { path: "/games", label: "Games" },
-    { path: "/jams", label: "Jams" },
-    { path: "/videos", label: "Videos" },
-  ],
-} as const;
+/**
+ * Site navigation. `aliases` are other URL sections that belong to an item,
+ * so its nav link stays highlighted there.
+ */
+export const nav: { path: string; label: string; aliases?: string[] }[] = [
+  { path: "/", label: "Home", aliases: ["/ai", "/game"] },
+  { path: "/projects", label: "Projects", aliases: ["/games", "/jams"] },
+  { path: "/experience", label: "Experience" },
+  { path: "/dev-diary", label: "Dev Diary" },
+  { path: "/videos", label: "Videos" },
+];

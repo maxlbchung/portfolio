@@ -1,7 +1,7 @@
 ---
 /**
  * The AI ⇄ games flip animation. Listens for `libo:modeswap` events
- * (dispatched by ModeToggle / Navbar) and runs a conversion wave over a
+ * (dispatched by ModeToggle) and runs a conversion wave over a
  * full-screen canvas grid.
  *
  * The wave is made only of the DESTINATION mode's matter — flickering
@@ -21,7 +21,6 @@
 ---
 
 <script>
-  import { navigate } from "astro:transitions/client";
   import {
     SWEEP_GLYPHS,
     SWEEP_GLYPHS_PURPLE,
@@ -61,7 +60,7 @@
     return SWEEP_PIXELS_COLD[Math.floor(Math.random() * SWEEP_PIXELS_COLD.length)] ?? "#1d2b53";
   };
 
-  const sweep = (next: string, href?: string) => {
+  const sweep = (next: string) => {
     html.classList.add("mode-swap");
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -109,13 +108,8 @@
       const t = now - start;
 
       if (!flipped && t >= flipAt) {
-        // hidden under full cover: flip the theme, and when the swap was
-        // triggered off the home page, run the navigation home too
+        // hidden under full cover: flip the theme
         html.dataset.mode = next;
-        if (href) {
-          html.classList.add("mode-swap");
-          navigate(href);
-        }
         flipped = true;
       }
 
@@ -156,14 +150,13 @@
   };
 
   document.addEventListener("libo:modeswap", (e) => {
-    const { next, href } = (e as CustomEvent<{ next: string; href?: string }>).detail;
+    const { next } = (e as CustomEvent<{ next: string }>).detail;
     if (running || (next !== "ai" && next !== "games") || html.dataset.mode === next) return;
     persist(next);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (href) return void navigate(href); // mode resolves after the swap
       return instantFlip(next);
     }
     running = true;
-    sweep(next, href);
+    sweep(next);
   });
 </script>
