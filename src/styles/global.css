@@ -272,7 +272,7 @@ html[data-mode="games"] .card {
 
 .section-title {
   font-size: calc(1.5rem * var(--display-scale, 1));
-  margin-top: 2.5rem;
+  margin-top: var(--group-gap);
 }
 .section-title::before {
   color: var(--accent);

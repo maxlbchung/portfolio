@@ -109,7 +109,7 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
   main {
     margin: 0 auto;
     max-width: var(--content-width);
-    padding: calc(var(--nav-height) + 3rem) 1.25rem 4rem;
+    padding: calc(var(--nav-height) + var(--group-gap)) 1.25rem calc(var(--group-gap) * 1.5);
   }
 </style>
 
