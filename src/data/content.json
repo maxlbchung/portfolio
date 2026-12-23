@@ -36,9 +36,7 @@
       { "name": "Visual Studio", "icon": "simple-icons:visualstudio" },
       { "name": "Jupyter", "icon": "simple-icons:jupyter" },
       { "name": "Figma", "icon": "simple-icons:figma" },
-      { "name": "Trello", "icon": "simple-icons:trello" },
-      { "name": "Claude Code", "icon": "simple-icons:claude" },
-      { "name": "Codex", "icon": "simple-icons:openai" }
+      { "name": "Trello", "icon": "simple-icons:trello" }
     ]
   }
 }
