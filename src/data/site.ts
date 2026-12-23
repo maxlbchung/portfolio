@@ -26,5 +26,4 @@ export const nav: { path: string; label: string; aliases?: string[] }[] = [
   { path: "/projects", label: "Projects", aliases: ["/games", "/jams"] },
   { path: "/experience", label: "Experience" },
   { path: "/dev-diary", label: "Dev Diary" },
-  { path: "/videos", label: "Videos" },
 ];

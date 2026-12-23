@@ -1,9 +1,9 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EntryCard from "@/components/EntryCard.astro";
-import { Icon } from "astro-icon/components";
+import EntryFilter from "@/components/EntryFilter.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { site } from "@/data/site";
+import { searchText } from "@/lib/search";
 import { withBase } from "@/lib/url";
 
 type Entry = CollectionEntry<"projects"> | CollectionEntry<"games"> | CollectionEntry<"jams">;
@@ -16,157 +16,40 @@ const sections = [
   { type: "games", label: "Games", path: "/games", entries: newestFirst(await getCollection("games")) },
   { type: "jams", label: "Game Jams", path: "/jams", entries: newestFirst(await getCollection("jams")) },
 ];
-const total = sections.reduce((sum, { entries }) => sum + entries.length, 0);
-const filters = [{ type: "all", label: "All", count: total }, ...sections.map((s) => ({ ...s, count: s.entries.length }))];
-
-/** Everything the search box looks through for one entry. */
-const searchText = ({ data }: Entry, label: string) =>
-  [label, data.title, data.blurb, data.game, data.theme, data.award, data.period, ...data.tech]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
 ---
 
 <Layout title="Projects" description="AI projects, software, games, and game jam entries by Libo Dev.">
   <h1>Projects</h1>
 
-  <div class="controls" id="project-controls" role="search" aria-label="Projects">
-    <label class="search">
-      <Icon name="carbon:search" size={16} aria-hidden="true" />
-      <input
-        id="project-search"
-        type="search"
-        placeholder="Search name, tech, year…"
-        aria-label="Search projects"
-        autocomplete="off"
-        spellcheck="false"
-      />
-    </label>
-    <div class="filters" role="group" aria-label="Filter by type">
-      {
-        filters.map(({ type, label, count }) => (
-          <button type="button" class="filter" data-filter={type} aria-pressed={String(type === "all")}>
-            {label} <span class="count">{count}</span>
-          </button>
-        ))
-      }
-    </div>
-  </div>
-  <p class="sr-only" id="project-status" role="status"></p>
-
-  {
-    sections.map(({ type, label, path, entries }) => (
-      <section data-section={type} aria-label={label}>
-        <h2 class="section-title">{label}</h2>
-        <div class="cards">
-          {entries.map((entry) => (
-            <div data-search={searchText(entry, label)}>
-              <EntryCard
-                {...entry.data}
-                blurb={entry.data.game ?? entry.data.blurb}
-                href={withBase(`${path}/${entry.id}`)}
-              />
-            </div>
-          ))}
-        </div>
-        {type === "games" && (
-          <a href={site.socials.itch} target="_blank" rel="noopener noreferrer" class="btn more">
-            <Icon name="simple-icons:itchdotio" size={15} aria-hidden="true" />
-            <span>Browse all games</span>
-          </a>
-        )}
-      </section>
-    ))
-  }
-
-  <div class="card empty" id="project-empty" hidden>
-    <p>No projects match your search.</p>
-    <button type="button" class="btn" id="project-reset">Clear filters</button>
-  </div>
+  <EntryFilter
+    noun="projects"
+    placeholder="Search name, tech, year…"
+    types={sections.map(({ type, label, entries }) => ({ type, label, count: entries.length }))}
+  >
+    {
+      sections.map(({ type, label, path, entries }) => (
+        <section data-section={type} aria-label={label}>
+          <h2 class="section-title">{label}</h2>
+          <div class="cards">
+            {entries.map((entry) => (
+              <div data-entry={type} data-search={searchText(entry.data, label)}>
+                <EntryCard
+                  {...entry.data}
+                  blurb={entry.data.game ?? entry.data.blurb}
+                  href={withBase(`${path}/${entry.id}`)}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </EntryFilter>
 </Layout>
 
 <style>
   h1 {
     font-size: calc(2.4rem * var(--display-scale, 1));
-  }
-
-  .controls {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 1.75rem;
-  }
-  /* filtering needs JS; without it the page is the full segmented list */
-  html:not(.js) .controls {
-    display: none;
-  }
-
-  .search {
-    align-items: center;
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    display: flex;
-    gap: 0.6rem;
-    padding: 0 0.8rem;
-  }
-  .search:focus-within {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .search input {
-    background: none;
-    border: 0;
-    color: var(--text);
-    flex: 1;
-    font: inherit;
-    font-size: 1rem; /* 16px keeps iOS from zooming in on focus */
-    min-width: 0;
-    outline: none;
-    padding: 0.6rem 0;
-  }
-  .search input::placeholder {
-    color: var(--muted);
-    opacity: 1;
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .filter {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    cursor: pointer;
-    font-family: var(--font-body);
-    font-size: 0.9rem;
-    padding: 0.3rem 0.75rem;
-    transition:
-      background-color var(--transition-quick),
-      border-color var(--transition-quick),
-      color var(--transition-quick);
-  }
-  .filter:hover {
-    border-color: var(--link);
-    color: var(--link);
-  }
-  .filter[aria-pressed="true"] {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-contrast);
-  }
-  .filter:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
-  .count {
-    font-size: 0.8em;
-    margin-left: 0.2rem;
-  }
-  html[data-mode="games"] :is(.search, .filter) {
-    border-width: 2px;
   }
 
   .cards {
@@ -175,98 +58,4 @@ const searchText = ({ data }: Entry, label: string) =>
     gap: 1.25rem;
     margin-top: 1rem;
   }
-  .more {
-    margin-top: 1.5rem;
-  }
-  .empty {
-    align-items: flex-start;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-  .sr-only {
-    clip-path: inset(50%);
-    height: 1px;
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
-    width: 1px;
-  }
 </style>
-
-<script>
-  // Filter state lives in the URL (?type=games&q=unity), so views can be
-  // linked to and survive a trip to a detail page and back.
-  const searchBox = () => document.querySelector<HTMLInputElement>("#project-search");
-  const filterButtons = () => [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
-
-  const apply = (type: string, query: string) => {
-    // Each word must start a word in the entry, so "unity" skips "community".
-    const words = query
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((word) => new RegExp(`(?<![a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
-    let shown = 0;
-    document.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
-      const inType = type === "all" || section.dataset.section === type;
-      let matches = 0;
-      section.querySelectorAll<HTMLElement>("[data-search]").forEach((entry) => {
-        const match = inType && words.every((word) => word.test(entry.dataset.search!));
-        entry.hidden = !match;
-        if (match) matches++;
-      });
-      section.hidden = matches === 0;
-      shown += matches;
-    });
-    filterButtons().forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === type)));
-    document.getElementById("project-empty")!.hidden = shown > 0;
-    document.getElementById("project-status")!.textContent = `${shown} project${shown === 1 ? "" : "s"} shown`;
-  };
-
-  /** URL → page. */
-  const restore = () => {
-    const input = searchBox();
-    if (!input) return; // some other page
-    const params = new URLSearchParams(location.search);
-    const type = params.get("type") ?? "all";
-    input.value = params.get("q") ?? "";
-    apply(filterButtons().some((b) => b.dataset.filter === type) ? type : "all", input.value);
-  };
-
-  /** Page → URL. */
-  const update = (type: string, query: string) => {
-    apply(type, query);
-    const url = new URL(location.href);
-    if (type === "all") url.searchParams.delete("type");
-    else url.searchParams.set("type", type);
-    if (query.trim()) url.searchParams.set("q", query.trim());
-    else url.searchParams.delete("q");
-    history.replaceState(history.state, "", url); // keep the router's state
-  };
-
-  const currentType = () =>
-    filterButtons().find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.filter ?? "all";
-
-  // Delegated so the handlers survive client-side navigations.
-  document.addEventListener("input", (e) => {
-    const input = searchBox();
-    if (input && e.target === input) update(currentType(), input.value);
-  });
-  document.addEventListener("click", (e) => {
-    const input = searchBox();
-    if (!input) return;
-    const target = e.target as HTMLElement;
-    const filter = target.closest<HTMLElement>("[data-filter]");
-    if (filter) return update(filter.dataset.filter!, input.value);
-    if (target.closest("#project-reset")) {
-      input.value = "";
-      update("all", "");
-      input.focus();
-    }
-  });
-
-  restore();
-  document.addEventListener("astro:after-swap", restore);
-</script>

@@ -2,3 +2,5 @@
 /jams /projects?type=jams 301
 /games/ /projects?type=games 301
 /jams/ /projects?type=jams 301
+/videos /dev-diary 301
+/videos/ /dev-diary 301

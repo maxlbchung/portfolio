@@ -1,0 +1,226 @@
+---
+/**
+ * Type filter + search box for a list of cards. The list goes in the slot;
+ * wrap each card in an element with data-entry={type} and
+ * data-search={searchText(...)}. Cards can be grouped in [data-section]s.
+ */
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  /** What is being listed, plural: "projects", "posts". */
+  noun: string;
+  placeholder: string;
+  /** `type` is the ?type= value. */
+  types: { type: string; label: string; count: number; icon?: string }[];
+}
+
+const { noun, placeholder, types } = Astro.props;
+const total = types.reduce((sum, { count }) => sum + count, 0);
+const filters: Props["types"] = [{ type: "all", label: "All", count: total }, ...types];
+---
+
+<div class="controls" id="filter-controls" role="search" aria-label={noun}>
+  <label class="search">
+    <Icon name="carbon:search" size={16} aria-hidden="true" />
+    <input
+      id="filter-search"
+      type="search"
+      placeholder={placeholder}
+      aria-label={`Search ${noun}`}
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </label>
+  <div class="filters" role="group" aria-label="Filter by type">
+    {
+      filters.map(({ type, label, count, icon }) => (
+        <button type="button" class="filter" data-filter={type} aria-pressed={String(type === "all")}>
+          {icon && <Icon name={icon} size={14} aria-hidden="true" />}
+          {label} <span class="count">{count}</span>
+        </button>
+      ))
+    }
+  </div>
+</div>
+<p class="sr-only" id="filter-status" role="status"></p>
+
+<slot />
+
+<div class="card empty" id="filter-empty" hidden>
+  <p>No {noun} match your search.</p>
+  <button type="button" class="btn" id="filter-reset">Clear filters</button>
+</div>
+
+<style>
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  /* filtering needs JS; without it the page is the full list */
+  html:not(.js) .controls {
+    display: none;
+  }
+
+  .search {
+    align-items: center;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: flex;
+    gap: 0.6rem;
+    padding: 0 0.8rem;
+  }
+  .search:focus-within {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .search input {
+    background: none;
+    border: 0;
+    color: var(--text);
+    flex: 1;
+    font: inherit;
+    font-size: 1rem; /* 16px keeps iOS from zooming in on focus */
+    min-width: 0;
+    outline: none;
+    padding: 0.6rem 0;
+  }
+  .search input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filter {
+    align-items: center;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    transition:
+      background-color var(--transition-quick),
+      border-color var(--transition-quick),
+      color var(--transition-quick);
+  }
+  .filter:hover {
+    border-color: var(--link);
+    color: var(--link);
+  }
+  .filter[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .filter:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  .count {
+    font-size: 0.8em;
+  }
+  html[data-mode="games"] :is(.search, .filter) {
+    border-width: 2px;
+  }
+
+  .empty {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .sr-only {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+</style>
+
+<script>
+  // Filter state lives in the URL (?type=games&q=unity), so views can be
+  // linked to and survive a trip to a detail page and back.
+  const searchBox = () => document.querySelector<HTMLInputElement>("#filter-search");
+  const filterButtons = () => [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+
+  const apply = (type: string, query: string) => {
+    // Each word must start a word in the entry, so "unity" skips "community".
+    const words = query
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => new RegExp(`(?<![a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>("[data-entry]").forEach((entry) => {
+      const inType = type === "all" || entry.dataset.entry === type;
+      const match = inType && words.every((word) => word.test(entry.dataset.search!));
+      entry.hidden = !match;
+      if (match) shown++;
+    });
+    // sections (when the page has them) disappear with their last entry
+    document.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
+      section.hidden = !section.querySelector("[data-entry]:not([hidden])");
+    });
+    filterButtons().forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === type)));
+    document.getElementById("filter-empty")!.hidden = shown > 0;
+    document.getElementById("filter-status")!.textContent = `${shown} shown`;
+  };
+
+  /** URL → page. */
+  const restore = () => {
+    const input = searchBox();
+    if (!input) return; // some other page
+    const params = new URLSearchParams(location.search);
+    const type = params.get("type") ?? "all";
+    input.value = params.get("q") ?? "";
+    apply(filterButtons().some((b) => b.dataset.filter === type) ? type : "all", input.value);
+  };
+
+  /** Page → URL. */
+  const update = (type: string, query: string) => {
+    apply(type, query);
+    const url = new URL(location.href);
+    if (type === "all") url.searchParams.delete("type");
+    else url.searchParams.set("type", type);
+    if (query.trim()) url.searchParams.set("q", query.trim());
+    else url.searchParams.delete("q");
+    history.replaceState(history.state, "", url); // keep the router's state
+  };
+
+  const currentType = () =>
+    filterButtons().find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.filter ?? "all";
+
+  // Delegated so the handlers survive client-side navigations.
+  document.addEventListener("input", (e) => {
+    const input = searchBox();
+    if (input && e.target === input) update(currentType(), input.value);
+  });
+  document.addEventListener("click", (e) => {
+    const input = searchBox();
+    if (!input) return;
+    const target = e.target as HTMLElement;
+    const filter = target.closest<HTMLElement>("[data-filter]");
+    if (filter) return update(filter.dataset.filter!, input.value);
+    if (target.closest("#filter-reset")) {
+      input.value = "";
+      update("all", "");
+      input.focus();
+    }
+  });
+
+  restore();
+  document.addEventListener("astro:after-swap", restore);
+</script>
