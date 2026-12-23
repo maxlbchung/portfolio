@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { diaryTypes } from "@/lib/diary";
+import { imageSize } from "@/lib/image-size";
 import { imagePath } from "@/lib/url";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 
 const { title, period, blurb, theme, tech = [], award, image, href } = Astro.props;
 const imageSrc = image && imagePath(image);
+const size = image ? await imageSize(image) : {};
 const techIcons: Record<string, string> = {
   Android: "simple-icons:android",
   Unity: "simple-icons:unity",
@@ -39,7 +41,7 @@ const techIcons: Record<string, string> = {
 
 <a class="card entry preview" href={href} data-detail-link>
   <div class="preview-media">
-    {imageSrc && <img src={imageSrc} alt="" loading="lazy" />}
+    {imageSrc && <img src={imageSrc} {...size} alt="" loading="lazy" />}
   </div>
   <div class="preview-content">
     <div class="head">
@@ -105,9 +107,13 @@ const techIcons: Record<string, string> = {
     }
 
     .preview-media {
-      aspect-ratio: 16 / 9;
       min-height: 0;
       transform: none;
+    }
+    /* full card width at the image's own proportions: no crop, no stretch */
+    .preview-media img {
+      height: auto;
+      position: static;
     }
 
     .preview-content {
