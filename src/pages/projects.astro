@@ -3,7 +3,6 @@ import Layout from "@/layouts/Layout.astro";
 import EntryCard from "@/components/EntryCard.astro";
 import { Icon } from "astro-icon/components";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { site } from "@/data/site";
 import { withBase } from "@/lib/url";
 
 type Entry = CollectionEntry<"projects"> | CollectionEntry<"games"> | CollectionEntry<"jams">;
@@ -69,12 +68,6 @@ const searchText = ({ data }: Entry, label: string) =>
             </div>
           ))}
         </div>
-        {type === "games" && (
-          <a href={site.socials.itch} target="_blank" rel="noopener noreferrer" class="btn more">
-            <Icon name="simple-icons:itchdotio" size={15} aria-hidden="true" />
-            <span>Browse all games</span>
-          </a>
-        )}
       </section>
     ))
   }
@@ -174,9 +167,6 @@ const searchText = ({ data }: Entry, label: string) =>
     flex-direction: column;
     gap: 1.25rem;
     margin-top: 1rem;
-  }
-  .more {
-    margin-top: 1.5rem;
   }
   .empty {
     align-items: flex-start;
