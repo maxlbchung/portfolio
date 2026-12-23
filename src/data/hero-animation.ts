@@ -11,7 +11,7 @@
  * Current art: hands-up.png, 8 frames of 16x16.
  */
 
-export const fps = 8;
+export const fps = 6;
 
 export const palette: Record<string, { color: string; ch: string }> = {
   "#": { color: "#ffffff", ch: "#" },

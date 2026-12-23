@@ -227,22 +227,6 @@ const items = nav.map(({ path, label, aliases = [] }) => {
     });
   };
 
-  // Home intro: deal each button a random turn to pop in (HomeContent.astro)
-  const links = [...document.querySelectorAll<HTMLElement>("#nav-box nav a")];
-  const labels = document.querySelectorAll<HTMLElement>("#nav-box .nav-overlay span");
-  links
-    .map((_, i) => ({ i, r: Math.random() }))
-    .sort((a, b) => a.r - b.r)
-    .forEach(({ i }, turn) => {
-      const layers = [links[i], labels[i]];
-      if (links[i]!.classList.contains("active")) layers.push(document.getElementById("nav-pill")!);
-      layers.forEach((el) => el?.style.setProperty("--pop", String(turn)));
-    });
-  // a measurement taken while a button was tilted would be off
-  document.addEventListener("animationend", (e) => {
-    if (e.animationName === "snap-in") place();
-  });
-
   place();
   document.addEventListener("astro:page-load", () => place());
   window.addEventListener("resize", () => place());

@@ -53,27 +53,34 @@ import { cols, grids, rows, toAscii } from "@/data/hero-animation";
   }
 
   /* Home intro, beat 1: the dancer pops up from behind its own ground line.
-     --rise eases out but is rounded to whole cells, so he climbs one cell per
-     step with each step held longer than the last, holding frame one; the script starts the dance from it when he lands.
+     Every frame lasts the same 62.5ms; he eases out by
+     moving fewer whole cells each time: 6, 4, 3, 2, 1. He holds frame
+     one, and the script starts the dance from it when he lands.
      The rest of the sequence is in HomeContent.astro. */
   @media (prefers-reduced-motion: no-preference) {
     html.boot:not(.mode-swap) .dancer {
       clip-path: inset(-100vh -100vw -0.1em);
     }
     html.boot:not(.mode-swap) .dancer > * {
-      animation: dancer-pop 1000ms cubic-bezier(0.25, 0.55, 0.7, 0.86);
-      transform: translateY(calc(round(up, var(--rise), 1) * var(--cell)));
+      animation: dancer-pop 312.5ms step-end 250ms backwards;
     }
   }
-  /* cells below the ground line; registered so it can animate */
-  @property --rise {
-    syntax: "<number>";
-    inherits: false;
-    initial-value: 0;
-  }
+  /* cells below the ground line, one keyframe per frame */
   @keyframes dancer-pop {
-    from {
-      --rise: var(--rows);
+    0% {
+      transform: translateY(calc(var(--rows) * var(--cell)));
+    }
+    20% {
+      transform: translateY(calc(10 * var(--cell)));
+    }
+    40% {
+      transform: translateY(calc(6 * var(--cell)));
+    }
+    60% {
+      transform: translateY(calc(3 * var(--cell)));
+    }
+    80% {
+      transform: translateY(calc(1 * var(--cell)));
     }
   }
 </style>

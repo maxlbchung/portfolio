@@ -90,8 +90,8 @@ html[data-mode="games"] img {
   color: var(--bg);
 }
 
-/* ── Blinking cursor after page titles (AI mode) — one char cell wide ── */
-html[data-mode="ai"] main h1::after {
+/* ── Blinking cursor after page titles (AI mode, not home) — one char cell wide ── */
+html[data-mode="ai"] main h1:not(.name)::after {
   animation: cursor-blink 1.1s steps(1) infinite;
   background: currentColor;
   content: "";

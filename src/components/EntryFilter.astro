@@ -56,7 +56,7 @@ const filters: Props["types"] = [{ type: "all", label: "All", count: total }, ..
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    margin-top: var(--group-gap);
+    margin-top: calc(var(--group-gap) * 0.5);
   }
   /* filtering needs JS; without it the page is the full list */
   html:not(.js) .controls {
@@ -140,6 +140,10 @@ const filters: Props["types"] = [{ type: "all", label: "All", count: total }, ..
     gap: 1rem;
     margin-top: var(--group-gap);
   }
+  :global(::highlight(search-match)) {
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+  }
   .sr-only {
     clip-path: inset(50%);
     height: 1px;
@@ -156,17 +160,42 @@ const filters: Props["types"] = [{ type: "all", label: "All", count: total }, ..
   const searchBox = () => document.querySelector<HTMLInputElement>("#filter-search");
   const filterButtons = () => [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
 
+  // Marks every match in the visible results and their section titles (an
+  // entry's type is searchable too). Uses the CSS Custom Highlight API, so the
+  // cards' markup stays as is; browsers without it just skip the marking.
+  const highlight = (words: RegExp[]) => {
+    if (!CSS.highlights) return;
+    const ranges: Range[] = [];
+    document
+      .querySelectorAll("[data-entry]:not([hidden]), [data-section]:not([hidden]) > .section-title")
+      .forEach((el) => {
+        const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const node = texts.currentNode as Text;
+          for (const word of words) {
+            for (const { index, 0: hit } of node.data.matchAll(word)) {
+              const range = new Range();
+              range.setStart(node, index);
+              range.setEnd(node, index + hit.length);
+              ranges.push(range);
+            }
+          }
+        }
+      });
+    CSS.highlights.set("search-match", new Highlight(...ranges));
+  };
+
   const apply = (type: string, query: string) => {
     // Each word must start a word in the entry, so "unity" skips "community".
     const words = query
       .toLowerCase()
       .split(/\s+/)
       .filter(Boolean)
-      .map((word) => new RegExp(`(?<![a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+      .map((word) => new RegExp(`(?<![a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "gi"));
     let shown = 0;
     document.querySelectorAll<HTMLElement>("[data-entry]").forEach((entry) => {
       const inType = type === "all" || entry.dataset.entry === type;
-      const match = inType && words.every((word) => word.test(entry.dataset.search!));
+      const match = inType && words.every((word) => entry.dataset.search!.search(word) >= 0);
       entry.hidden = !match;
       if (match) shown++;
     });
@@ -174,6 +203,7 @@ const filters: Props["types"] = [{ type: "all", label: "All", count: total }, ..
     document.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
       section.hidden = !section.querySelector("[data-entry]:not([hidden])");
     });
+    highlight(words);
     filterButtons().forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === type)));
     document.getElementById("filter-empty")!.hidden = shown > 0;
     document.getElementById("filter-status")!.textContent = `${shown} shown`;

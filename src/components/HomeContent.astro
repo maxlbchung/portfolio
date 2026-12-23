@@ -7,6 +7,7 @@
  */
 import ModeToggle from "@/components/ModeToggle.astro";
 import HeroAnimation from "@/components/HeroAnimation.astro";
+import HomeIntro from "@/components/HomeIntro.astro";
 import EntryCard from "@/components/EntryCard.astro";
 import { Icon } from "astro-icon/components";
 import { site } from "@/data/site";
@@ -85,6 +86,7 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
     </div>
   </section>
 
+<HomeIntro />
 
 <style>
   /* the home page breathes more than the others */
@@ -93,59 +95,22 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
   }
 
   /* ── Intro (full page loads only) ───────────────────────────────────────
-     The title and the header line are there from the start, then, with no fades:
-       1. 0s     the dancer climbs in, then starts dancing (HeroAnimation.astro)
-       2. 1s     a short pause while he dances
-       3. 1.5s   the toggle, description and rest snap in, and the nav buttons
-                 start popping in one per 8fps beat, in random order
+     The title and header are there from the start, then, with no fades:
+       1. 0.25s  the dancer climbs in, then starts dancing (HeroAnimation.astro)
+       2. 0.56s  a one-second pause while he dances
+       3. 1.56s  everything below the hero is drawn in by HomeIntro.astro (the
+                 CSS here hides it until then, and reveals it if that never runs)
      html.boot limits it to full loads; html.mode-swap cancels it so flipping
      the switch never replays it. */
   @media (prefers-reduced-motion: no-preference) {
-    /* --pop is each button's random turn, set in Navbar.astro. The active
-       button's highlight and inverted label are separate layers that share it. */
-    :global(html.boot:not(.mode-swap) body:has(.hero) > header :is(nav a, .nav-overlay span, #nav-pill)) {
-      --tilt: 8deg;
-      animation: snap-in 625ms step-end calc(1500ms + var(--pop, 0) * 125ms) backwards;
-    }
-    :global(html.boot:not(.mode-swap) .hero ~ .toggle-wrap > .toggle) {
-      --tilt: 4deg;
-      animation: snap-in 625ms step-end 1500ms backwards;
-    }
-    :global(html.boot:not(.mode-swap)) .about {
-      --tilt: 2deg;
-      animation: snap-in 625ms step-end 1500ms backwards;
-    }
-    :global(html.boot:not(.mode-swap) .hero ~ section),
+    :global(html.boot:not(.mode-swap) .hero ~ *),
     :global(html.boot:not(.mode-swap) body:has(.hero) > :is(footer, page-scrollbar)) {
-      animation: appear 1ms step-end 1500ms backwards;
+      animation: appear 1ms step-end 1562.5ms backwards;
     }
   }
   @keyframes appear {
     from {
       visibility: hidden;
-    }
-  }
-  /* rigid poses at 8fps (125ms each); the last one is held dead level */
-  @keyframes snap-in {
-    0% {
-      visibility: hidden;
-    }
-    1% {
-      rotate: calc(var(--tilt) * -1);
-      visibility: visible;
-    }
-    20% {
-      rotate: calc(var(--tilt) * 0.75);
-    }
-    40% {
-      rotate: calc(var(--tilt) * -0.5);
-    }
-    60% {
-      rotate: calc(var(--tilt) * 0.25);
-    }
-    80%,
-    100% {
-      rotate: 0deg;
     }
   }
 
