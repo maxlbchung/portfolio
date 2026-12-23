@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import EntryDetailPage from "@/components/EntryDetailPage.astro";
+import { diaryTags } from "@/lib/diary";
 
 export async function getStaticPaths() {
   const posts = await getCollection("diary");
@@ -11,6 +12,6 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<EntryDetailPage entry={post.data} backPath="/dev-diary" backLabel="Dev Diary">
+<EntryDetailPage entry={{ ...post.data, tech: diaryTags(post) }} backPath="/dev-diary" backLabel="Dev Diary">
   <Content />
 </EntryDetailPage>

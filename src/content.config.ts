@@ -23,8 +23,14 @@ const cardCollection = (base: string) => defineCollection({
   schema: cardEntrySchema,
 });
 
+// Diary posts can also state their type; lib/diary.ts infers it when omitted.
+const diary = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/diary" }),
+  schema: cardEntrySchema.extend({ type: z.enum(["video", "announcement", "log"]).optional() }),
+});
+
 export const collections = {
-  diary: cardCollection("./src/content/diary"),
+  diary,
   projects: cardCollection("./src/content/projects"),
   games: cardCollection("./src/content/games"),
   experience: cardCollection("./src/content/experience"),

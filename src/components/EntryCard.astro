@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { diaryTypes } from "@/lib/diary";
 import { imagePath } from "@/lib/url";
 
 interface Props {
@@ -28,7 +29,7 @@ const techIcons: Record<string, string> = {
   "AI Engineering": "carbon:machine-learning",
   "Agent Orchestration": "carbon:flow",
   "LLM Skills": "carbon:skill-level-basic",
-  Video: "carbon:video",
+  ...Object.fromEntries(diaryTypes.map(({ label, icon }) => [label, icon])),
   Job: "carbon:workspace",
   EML: "carbon:building",
   Meta: "carbon:application",
