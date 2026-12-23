@@ -173,3 +173,20 @@ String.raw`
      #    #
 `,
 ];
+
+/** Frames as equal-sized grids: edge newlines dropped, interior/leading blank
+    rows kept (they align frames), everything padded to cols x rows. */
+const trimmed = frames.map((f) => {
+  const lines = f.split("\n");
+  if (lines[0] === "") lines.shift();
+  while (lines.length && lines[lines.length - 1]!.trim() === "") lines.pop();
+  return lines;
+});
+export const rows = Math.max(...trimmed.map((g) => g.length));
+export const cols = Math.max(...trimmed.flat().map((l) => l.length));
+export const grids = trimmed.map((g) =>
+  Array.from({ length: rows }, (_, y) => (g[y] ?? "").padEnd(cols)),
+);
+
+export const toAscii = (lines: string[]) =>
+  lines.map((l) => [...l].map((ch) => palette[ch]?.ch ?? ch).join("")).join("\n");

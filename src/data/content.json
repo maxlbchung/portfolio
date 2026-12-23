@@ -23,14 +23,20 @@
       { "name": "C#", "icon": "simple-icons:sharp" },
       { "name": "Python", "icon": "simple-icons:python" },
       { "name": "TypeScript", "icon": "simple-icons:typescript" },
+      { "name": "Java", "icon": "simple-icons:openjdk" },
       { "name": "R", "icon": "simple-icons:r" }
     ],
     "Tools & Frameworks": [
       { "name": "Unity", "icon": "simple-icons:unity" },
+      { "name": ".NET", "icon": "simple-icons:dotnet" },
       { "name": "React", "icon": "simple-icons:react" },
       { "name": "Vite", "icon": "simple-icons:vite" },
       { "name": "Git", "icon": "simple-icons:git" },
+      { "name": "P4V", "icon": "simple-icons:perforce" },
+      { "name": "Visual Studio", "icon": "simple-icons:visualstudio" },
       { "name": "Jupyter", "icon": "simple-icons:jupyter" },
+      { "name": "Figma", "icon": "simple-icons:figma" },
+      { "name": "Trello", "icon": "simple-icons:trello" },
       { "name": "Claude Code", "icon": "simple-icons:claude" },
       { "name": "Codex", "icon": "simple-icons:openai" }
     ]

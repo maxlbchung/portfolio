@@ -2,8 +2,6 @@
 import Layout from "@/layouts/Layout.astro";
 import EntryCard from "@/components/EntryCard.astro";
 import EntryFilter from "@/components/EntryFilter.astro";
-import { Icon } from "astro-icon/components";
-import { site } from "@/data/site";
 import { getCollection } from "astro:content";
 import { diaryTags, diaryType, diaryTypes } from "@/lib/diary";
 import { searchText } from "@/lib/search";
@@ -29,15 +27,9 @@ const types = diaryTypes.map(({ type, plural, icon }) => ({
       ))}
     </div>
   </EntryFilter>
-
-  <a href={site.socials.youtube} target="_blank" rel="noopener noreferrer" class="btn more">
-    <Icon name="simple-icons:youtube" size={15} aria-hidden="true" />
-    <span>Libo Dev on YouTube</span>
-  </a>
 </Layout>
 
 <style>
   h1 { font-size: calc(2.4rem * var(--display-scale, 1)); }
   .cards { display: flex; flex-direction: column; gap: 1.25rem; margin-top: var(--group-gap); }
-  .more { margin-top: var(--group-gap); }
 </style>

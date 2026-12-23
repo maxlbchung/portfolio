@@ -15,6 +15,8 @@ const experience = (await getCollection("experience")).sort((a, b) => b.data.dat
     {experience.map((item) => <EntryCard {...item.data} href={withBase(`/experience/${item.id}`)} />)}
   </div>
 
+  <h2 class="section-title">Skills</h2>
+  {Object.entries(stack).map(([group, items]) => <div class="stack-group"><h3>{group}</h3><div class="chips">{items.map(({ name, icon }) => <span class="chip"><Icon name={icon} size={14} aria-hidden="true" />{name}</span>)}</div></div>)}
   <h2 class="section-title">Education</h2>
   <div class="education-list">
     {education.map((e) => (
@@ -29,8 +31,6 @@ const experience = (await getCollection("experience")).sort((a, b) => b.data.dat
   </div>
   <h2 class="section-title">Honors</h2>
   <ul>{honors.map((h) => <li>{h}</li>)}</ul>
-  <h2 class="section-title">Skills</h2>
-  {Object.entries(stack).map(([group, items]) => <div class="stack-group"><h3>{group}</h3><div class="chips">{items.map(({ name, icon }) => <span class="chip"><Icon name={icon} size={14} aria-hidden="true" />{name}</span>)}</div></div>)}
 </Layout>
 
 <style>

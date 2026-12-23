@@ -187,15 +187,14 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
   // ── Mode resolution after client-side navigation ─────────────────────
   // astro:after-swap fires before the new page paints. The swapped-in <html>
   // carries the static data-mode="ai" from the server, so re-resolve the
-  // mode. Games mode keeps the built-in view-transition fade; AI mode
-  // additionally types the page title out, terminal-style.
+  // mode. AI mode types the page title out, terminal-style.
   let typeTimer: ReturnType<typeof setTimeout> | undefined;
   const typeHeading = () => {
     clearTimeout(typeTimer);
     if (document.documentElement.dataset.mode !== "ai") return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const h1 = document.querySelector<HTMLElement>("main h1");
-    if (!h1 || h1.childElementCount > 0) return; // plain-text titles only
+    const h1 = document.querySelector<HTMLElement>("main h1:not(.name)");
+    if (!h1 || h1.childElementCount > 0) return; // plain-text titles only (the home title never types)
     const full = h1.textContent ?? "";
     if (!full) return;
     h1.classList.add("typing");
@@ -210,7 +209,8 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
     typeTimer = setTimeout(step, 60);
   };
 
-  // full page loads: fade in (html.boot CSS) + type the title out
+  // full page loads: type the title out (the home page plays its intro instead,
+  // CSS keyed on html.boot)
   typeHeading();
 
   // Detail pages remember the exact list position (and filters) that opened
@@ -250,7 +250,7 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
   restoreScroll();
 
   // back/forward-cache restores resurrect the page without re-running
-  // scripts — re-arm the boot fade and retype so those replay it too
+  // scripts — re-arm the home intro and retype so those replay too
   window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
     const html = document.documentElement;
@@ -264,7 +264,7 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
   document.addEventListener("astro:after-swap", () => {
     const html = document.documentElement;
     html.classList.remove("mode-swap");
-    html.classList.remove("boot"); // the boot fade is for full loads only
+    html.classList.remove("boot"); // the home intro is for full loads only
     html.classList.add("js");
     const forced = document.body.dataset.pageMode;
     let m: string | null = forced !== "auto" ? (forced ?? null) : null;

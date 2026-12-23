@@ -26,8 +26,9 @@
   --nav-height: 3.5rem;
 
   /* vertical space between the groups of a page: title, controls, content,
-     each section. Spacing inside a group stays smaller. */
-  --group-gap: clamp(2.75rem, 7vw, 4rem);
+     each section. Spacing inside a group stays smaller.
+     The home page sets a larger value in HomeContent.astro. */
+  --group-gap: clamp(1.75rem, 4.5vw, 2.5rem);
 
   --transition-quick: 120ms steps(2, end); /* stepped = chunky, not smooth */
   --transition-theme: 400ms ease; /* fallback cross-fade when the sweep is off */

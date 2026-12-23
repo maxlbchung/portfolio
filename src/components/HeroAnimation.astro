@@ -5,65 +5,86 @@
  * draws the same grid as colored pixels on a canvas. Edit the frames file
  * to change the animation — this component just plays it.
  */
+import { cols, grids, rows, toAscii } from "@/data/hero-animation";
 ---
 
-<pre id="hero-anim-ascii" class="only-ai" aria-hidden="true"></pre>
-<canvas id="hero-anim-px" class="only-games" aria-hidden="true"></canvas>
+<!-- frame one is server-rendered so the hero has its final size from first paint -->
+<div class="dancer" style={`--cols: ${cols}; --rows: ${rows}`} aria-hidden="true">
+  <pre id="hero-anim-ascii" class="only-ai">{toAscii(grids[0]!)}</pre>
+  <canvas id="hero-anim-px" class="only-games" width={cols} height={rows}></canvas>
+</div>
 
 <style>
-  #hero-anim-ascii {
-    color: var(--text);
+  /* --cell is one ASCII character / one art pixel: the unit the intro moves in */
+  .dancer {
     font-family: var(--font-mono);
     font-size: clamp(15px, 2.2vw, 24px);
+    --cell: 0.6em;
+    pointer-events: none;
+    user-select: none;
+  }
+  html[data-mode="games"] .dancer {
+    --px-width: clamp(170px, 24vw, 250px);
+    --cell: calc(var(--px-width) / var(--cols));
+  }
+  /* snap the cell to whole screen pixels (0.6 * 5px = 3px; 16 columns), so
+     moving by one cell lands exactly on the grid */
+  @supports (width: round(1px, 1px)) {
+    .dancer {
+      font-size: round(clamp(15px, 2.2vw, 24px), 5px);
+    }
+    html[data-mode="games"] .dancer {
+      --px-width: round(clamp(170px, 24vw, 250px), 1px * var(--cols));
+    }
+  }
+  #hero-anim-ascii {
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1em;
     /* Plex Mono's advance is 0.6em — matching the line-height to it makes
        every character cell square, so 1 char = 1 pixel with no stretching */
     line-height: 0.6em;
     margin: 0;
-    pointer-events: none;
-    user-select: none;
   }
   #hero-anim-px {
+    display: block;
     image-rendering: pixelated;
-    pointer-events: none;
-    user-select: none;
-    width: clamp(170px, 24vw, 250px);
+    width: var(--px-width);
+  }
+
+  /* Home intro, beat 1: the dancer pops up from behind its own ground line.
+     --rise eases out but is rounded to whole cells, so he climbs one cell per
+     step with each step held longer than the last, holding frame one; the script starts the dance from it when he lands.
+     The rest of the sequence is in HomeContent.astro. */
+  @media (prefers-reduced-motion: no-preference) {
+    html.boot:not(.mode-swap) .dancer {
+      clip-path: inset(-100vh -100vw -0.1em);
+    }
+    html.boot:not(.mode-swap) .dancer > * {
+      animation: dancer-pop 1000ms cubic-bezier(0.25, 0.55, 0.7, 0.86);
+      transform: translateY(calc(round(up, var(--rise), 1) * var(--cell)));
+    }
+  }
+  /* cells below the ground line; registered so it can animate */
+  @property --rise {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+  @keyframes dancer-pop {
+    from {
+      --rise: var(--rows);
+    }
   }
 </style>
 
 <script>
-  import { fps, palette, frames } from "@/data/hero-animation";
-
-  // normalize each frame once: drop the template-literal edge newlines but
-  // KEEP interior/leading blank rows (they align frames), pad to a shared grid
-  const grids = frames.map((f) => {
-    const lines = f.split("\n");
-    if (lines[0] === "") lines.shift();
-    while (lines.length && lines[lines.length - 1]!.trim() === "") lines.pop();
-    return lines;
-  });
-  const H = Math.max(...grids.map((g) => g.length));
-  const W = Math.max(...grids.flat().map((l) => l.length));
-  const norm = grids.map((g) => {
-    const lines = g.map((l) => l.padEnd(W));
-    while (lines.length < H) lines.push(" ".repeat(W));
-    return lines;
-  });
-
-  const drawAscii = (el: HTMLElement, lines: string[]) => {
-    el.textContent = lines
-      .map((l) => [...l].map((c) => palette[c]?.ch ?? c).join(""))
-      .join("\n");
-  };
+  import { cols, fps, grids, palette, rows, toAscii } from "@/data/hero-animation";
 
   const drawPixels = (el: HTMLCanvasElement, lines: string[]) => {
-    if (el.width !== W) {
-      el.width = W;
-      el.height = H;
-      el.style.aspectRatio = `${W} / ${H}`;
-    }
     const ctx = el.getContext("2d");
     if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, cols, rows);
     lines.forEach((line, y) => {
       [...line].forEach((c, x) => {
         if (c === " ") return;
@@ -80,8 +101,8 @@
   const tick = () => {
     const pre = document.getElementById("hero-anim-ascii");
     const px = document.getElementById("hero-anim-px") as HTMLCanvasElement | null;
-    const lines = norm[i % norm.length]!;
-    if (pre) drawAscii(pre, lines);
+    const lines = grids[i % grids.length]!;
+    if (pre) pre.textContent = toAscii(lines);
     if (px) drawPixels(px, lines);
   };
 
@@ -89,9 +110,23 @@
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.addEventListener("astro:page-load", tick);
   } else {
+    // finished animations drop out of getAnimations(), so this is only true
+    // while the intro is pending or running
+    const rising = () =>
+      document
+        .querySelector(".dancer")
+        ?.getAnimations({ subtree: true })
+        .some((a) => (a as CSSAnimation).animationName === "dancer-pop");
     let last = 0;
     const loop = (now: number) => {
-      if (now - last > 1000 / fps && !document.hidden) {
+      if (rising()) {
+        // hold frame one; the dance picks up one beat after landing
+        last = now;
+        if (i !== 0) {
+          i = 0;
+          tick();
+        }
+      } else if (now - last > 1000 / fps && !document.hidden) {
         last = now;
         i++;
         tick();

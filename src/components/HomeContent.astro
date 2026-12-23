@@ -19,6 +19,9 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
 
 <!-- ── Shared hero ─────────────────────────────────────────────────── -->
   <div class="hero">
+    <div class="hero-tri">
+      <HeroAnimation />
+    </div>
     <div class="hero-text">
       <p class="hello">Hello, I'm</p>
       <h1 class="name">{site.name}</h1>
@@ -27,9 +30,6 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
         <span class="only-games">{site.tagline.games}</span>
       </p>
     </div>
-    <div class="hero-tri">
-      <HeroAnimation />
-    </div>
   </div>
 
   <!-- ── The big switch ──────────────────────────────────────────────── -->
@@ -37,7 +37,7 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
 
   <!-- ── Description, swapped by the switch ─────────────────────────── -->
   <div class="card about">
-    <div class="mode-panel only-ai">
+    <div class="only-ai">
       <p class="bio">
         I build harnesses to enhance workflows and solve real problems.
       </p>
@@ -46,7 +46,7 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
         students.
       </p>
     </div>
-    <div class="mode-panel only-games">
+    <div class="only-games">
       <p class="bio">
         I love making games — design, programming, and leading teams.
       </p>
@@ -58,7 +58,7 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
   </div>
 
   <!-- ── AI home ─────────────────────────────────────────────────────── -->
-  <section class="mode-panel only-ai" aria-label="AI portfolio">
+  <section class="only-ai" aria-label="AI portfolio">
     <div class="row-head">
       <h2 class="section-title">Featured Projects</h2>
       <a href={withBase("/projects?type=ai")} class="text-link view-all">
@@ -72,7 +72,7 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
   </section>
 
   <!-- ── Games home ──────────────────────────────────────────────────── -->
-  <section class="mode-panel only-games" aria-label="Games portfolio">
+  <section class="only-games" aria-label="Games portfolio">
     <div class="row-head">
       <h2 class="section-title">Featured Games</h2>
       <a href={withBase("/projects?type=games")} class="text-link view-all">
@@ -87,21 +87,80 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
 
 
 <style>
+  /* the home page breathes more than the others */
+  :global(main:has(> .hero)) {
+    --group-gap: clamp(3.75rem, 9vw, 5.5rem);
+  }
+
+  /* ── Intro (full page loads only) ───────────────────────────────────────
+     The title and the header line are there from the start, then, with no fades:
+       1. 0s     the dancer climbs in, then starts dancing (HeroAnimation.astro)
+       2. 1s     a short pause while he dances
+       3. 1.5s   the toggle, description and rest snap in, and the nav buttons
+                 start popping in one per 8fps beat, in random order
+     html.boot limits it to full loads; html.mode-swap cancels it so flipping
+     the switch never replays it. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* --pop is each button's random turn, set in Navbar.astro. The active
+       button's highlight and inverted label are separate layers that share it. */
+    :global(html.boot:not(.mode-swap) body:has(.hero) > header :is(nav a, .nav-overlay span, #nav-pill)) {
+      --tilt: 8deg;
+      animation: snap-in 625ms step-end calc(1500ms + var(--pop, 0) * 125ms) backwards;
+    }
+    :global(html.boot:not(.mode-swap) .hero ~ .toggle-wrap > .toggle) {
+      --tilt: 4deg;
+      animation: snap-in 625ms step-end 1500ms backwards;
+    }
+    :global(html.boot:not(.mode-swap)) .about {
+      --tilt: 2deg;
+      animation: snap-in 625ms step-end 1500ms backwards;
+    }
+    :global(html.boot:not(.mode-swap) .hero ~ section),
+    :global(html.boot:not(.mode-swap) body:has(.hero) > :is(footer, page-scrollbar)) {
+      animation: appear 1ms step-end 1500ms backwards;
+    }
+  }
+  @keyframes appear {
+    from {
+      visibility: hidden;
+    }
+  }
+  /* rigid poses at 8fps (125ms each); the last one is held dead level */
+  @keyframes snap-in {
+    0% {
+      visibility: hidden;
+    }
+    1% {
+      rotate: calc(var(--tilt) * -1);
+      visibility: visible;
+    }
+    20% {
+      rotate: calc(var(--tilt) * 0.75);
+    }
+    40% {
+      rotate: calc(var(--tilt) * -0.5);
+    }
+    60% {
+      rotate: calc(var(--tilt) * 0.25);
+    }
+    80%,
+    100% {
+      rotate: 0deg;
+    }
+  }
+
   .hero {
-    align-items: center;
+    align-items: last baseline; /* tagline sits level with the dancer's feet */
     display: grid;
-    gap: 0.5rem 1.5rem;
-    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1.25rem;
+    grid-template-columns: auto auto;
+    justify-content: center;
   }
   @media (max-width: 700px) {
     .hero {
-      grid-template-columns: 1fr;
-    }
-    /* single column puts the animation after the text — right above the
-       AI/games toggle */
-    .hero-tri {
-      justify-self: center;
-      margin-top: 0.75rem;
+      grid-template-columns: auto;
+      justify-items: center;
+      text-align: center;
     }
   }
 
@@ -129,6 +188,7 @@ const featuredGames = (await getCollection("games")).filter((g) => g.data.featur
   }
 
   .row-head {
+    margin-top: calc(var(--group-gap) * 0.75); /* on top of the title's own gap */
     align-items: baseline;
     display: flex;
     justify-content: space-between;

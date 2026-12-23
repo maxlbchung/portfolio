@@ -131,52 +131,6 @@ html.theme-anim body * {
     box-shadow var(--transition-theme);
 }
 
-/* Content panels snap in when their mode becomes active */
-@media (prefers-reduced-motion: no-preference) {
-  .mode-panel {
-    animation: panel-in 360ms steps(6) both;
-  }
-}
-html.mode-swap .mode-panel {
-  animation: none;
-  opacity: 1;
-  transform: none;
-}
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ── AI page-open: fade in (the title types via Layout's script) ─────────
-   html.boot is server-rendered and stripped after client-side swaps, so
-   this plays only on full page loads. */
-@media (prefers-reduced-motion: no-preference) {
-  html.boot[data-mode="ai"] body > header,
-  html.boot[data-mode="ai"] footer {
-    animation: page-fade 500ms ease both;
-  }
-  html.boot[data-mode="ai"] main {
-    animation: page-fade-rise 550ms ease both;
-  }
-}
-@keyframes page-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes page-fade-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 /* full-viewport canvas used by ModeSweep */
 .fx-canvas {
   height: 100dvh;
@@ -211,10 +165,9 @@ html.mode-swap .mode-panel {
   color: var(--text);
 }
 
-/* Mode-swap navigation is already covered by the sweep; reveal the new
-   document immediately instead of adding a second transition. */
-html.mode-swap::view-transition-old(root),
-html.mode-swap::view-transition-new(root) {
+/* Page navigations cut straight to the new page: no cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
   animation: none;
 }
 
