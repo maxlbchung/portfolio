@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import { nav } from "@/data/site";
 import { withBase } from "@/lib/url";
 
@@ -40,17 +39,6 @@ const items = nav.map(({ path, label, aliases = [] }) => {
       {items.map(({ label }) => <span>{label}</span>)}
     </div>
   </div>
-
-  <button
-    id="mode-swap"
-    type="button"
-    title="Switch between the AI and games themes"
-    aria-label="Switch between the AI and games themes"
-  >
-    <Icon name="carbon:arrows-horizontal" size={14} aria-hidden="true" />
-    <span class="only-ai">games?</span>
-    <span class="only-games">ai?</span>
-  </button>
 </header>
 
 <style>
@@ -152,51 +140,16 @@ const items = nav.map(({ path, label, aliases = [] }) => {
     }
   }
 
-  #mode-swap {
-    align-items: center;
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    cursor: pointer;
-    display: inline-flex;
-    font-family: var(--font-body);
-    font-size: 0.82rem;
-    gap: 0.3rem;
-    padding: 0.25rem 0.6rem;
-    position: absolute;
-    right: 1rem;
-    transition:
-      background-color var(--transition-quick),
-      border-color var(--transition-quick),
-      color var(--transition-quick);
-  }
-  #mode-swap:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-contrast);
-  }
-  html[data-mode="games"] #mode-swap {
-    border-width: 2px;
-  }
-
-  /* Small screens: the swap button joins the flex row, drops its label
-     (icon only), and everything tightens so all items + button fit. */
-  @media (max-width: 720px) {
+  /* Small screens: everything tightens so all items fit. */
+  @media (max-width: 560px) {
     header {
       gap: 0.3rem;
       padding: 0 0.4rem;
     }
-    #mode-swap {
-      padding: 0.22rem 0.3rem;
-      position: static;
-    }
-    #mode-swap span {
-      display: none;
-    }
     nav,
     .nav-overlay {
       /* scales with the viewport so all five items fit down to 320px */
-      font-size: clamp(0.58rem, calc((100vw - 6.25rem) / 22.5), 0.85rem);
+      font-size: clamp(0.58rem, calc((100vw - 4.25rem) / 22.5), 0.85rem);
       gap: 0.15rem;
     }
     nav a,
@@ -204,7 +157,7 @@ const items = nav.map(({ path, label, aliases = [] }) => {
       padding: 0.15rem 0.2rem;
     }
   }
-  @media (min-width: 480px) and (max-width: 720px) {
+  @media (min-width: 480px) and (max-width: 560px) {
     nav,
     .nav-overlay {
       gap: 0.3rem;
@@ -282,14 +235,5 @@ const items = nav.map(({ path, label, aliases = [] }) => {
   new MutationObserver(() => place()).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-mode"],
-  });
-
-  // ── Mode swap shortcut ────────────────────────────────────────────────
-  // Delegated so it survives client-side navigations.
-  document.addEventListener("click", (e) => {
-    const swap = (e.target as HTMLElement).closest<HTMLElement>("#mode-swap");
-    if (!swap) return;
-    const next = document.documentElement.dataset.mode === "ai" ? "games" : "ai";
-    document.dispatchEvent(new CustomEvent("libo:modeswap", { detail: { next } }));
   });
 </script>
