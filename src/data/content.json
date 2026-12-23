@@ -29,8 +29,6 @@
     "Tools & Frameworks": [
       { "name": "Unity", "icon": "simple-icons:unity" },
       { "name": ".NET", "icon": "simple-icons:dotnet" },
-      { "name": "React", "icon": "simple-icons:react" },
-      { "name": "Vite", "icon": "simple-icons:vite" },
       { "name": "Git", "icon": "simple-icons:git" },
       { "name": "P4V", "icon": "simple-icons:perforce" },
       { "name": "Visual Studio", "icon": "simple-icons:visualstudio" },
