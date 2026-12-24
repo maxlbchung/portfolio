@@ -7,13 +7,14 @@ import "@fontsource-variable/space-grotesk";
 import "@/styles/theme.css";
 import "@/styles/global.css";
 
+import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import Navbar from "@/components/Navbar.astro";
 import Footer from "@/components/Footer.astro";
 import ModeSweep from "@/components/ModeSweep.astro";
 import PageScrollbar from "@/components/PageScrollbar.astro";
 import { site } from "@/data/site";
-import { withBase } from "@/lib/url";
+import { imagePath, withBase } from "@/lib/url";
 import { buildId } from "@/lib/build";
 
 interface Props {
@@ -38,6 +39,11 @@ const {
 const pageTitle = title ? `${title} · LiboDev` : "LiboDev";
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site);
+
+// every image an entry card or detail page can show, preloaded by the script below
+const collections = ["projects", "games", "jams", "experience", "diary"] as const;
+const entries = (await Promise.all(collections.map((name) => getCollection(name)))).flat();
+const entryImages = [...new Set(entries.flatMap(({ data }) => (data.image ? [imagePath(data.image)] : [])))];
 ---
 
 <!doctype html>
@@ -93,7 +99,7 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
       })();
     </script>
   </head>
-  <body data-page-mode={mode}>
+  <body data-page-mode={mode} data-entry-images={JSON.stringify(entryImages)}>
     <Navbar />
     <main class={className}>
       <slot />
@@ -183,6 +189,24 @@ const previewImageUrl = new URL(withBase("/images/site-preview.png"), Astro.site
     window.addEventListener("pageshow", resumeFaviconAnimation);
     if (!document.hidden) startFaviconAnimation();
   }
+
+  // ── Image preload ────────────────────────────────────────────────────
+  // Once the first page has loaded, fetch every entry image so later page
+  // swaps show them at once. Client-side swaps keep the same document, so
+  // holding the Image objects on window keeps them in its memory cache.
+  window.addEventListener("load", () => {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (connection?.saveData) return;
+    const urls: string[] = JSON.parse(document.body.dataset.entryImages ?? "[]");
+    Object.assign(window, {
+      entryImages: urls.map((url) => {
+        const image = new Image();
+        image.fetchPriority = "low";
+        image.src = url;
+        return image;
+      }),
+    });
+  });
 
   // ── Mode resolution after client-side navigation ─────────────────────
   // astro:after-swap fires before the new page paints. The swapped-in <html>

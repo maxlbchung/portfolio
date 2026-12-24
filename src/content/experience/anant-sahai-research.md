@@ -4,7 +4,7 @@ date: "2026-05"
 period: "May 2026 — August 2026"
 blurb: "Anant Sahai, Qualcomm Chair Professor of EECS at UC Berkeley"
 tech: ["AI Engineering", "Agent Orchestration", "LLM Skills"]
-image: "/images/ai-research-logo.png"
+image: "/images/ai-research-logo.webp"
 links:
   - label: "GitHub"
     url: "https://github.com/maxlbchung/skill-mutator"

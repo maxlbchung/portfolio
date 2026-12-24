@@ -6,7 +6,7 @@ game: "Stuck at Sea"
 theme: "Weather the Storm"
 blurb: "Stuck at Sea · Theme: Weather the Storm"
 tech: []
-image: "weather-the-storm.png"
+image: "weather-the-storm.webp"
 links:
   - label: "Play in Browser"
     url: "https://libodev.itch.io/stuck-at-sea"

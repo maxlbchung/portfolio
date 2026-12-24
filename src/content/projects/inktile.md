@@ -3,7 +3,7 @@ title: "Inktile"
 date: "2026-07"
 period: "July 2026"
 blurb: "A modular document editor experiment."
-image: "inktile-logo.png"
+image: "inktile-logo.webp"
 tech: ["TypeScript"]
 links:
   - label: "GitHub"

@@ -6,7 +6,7 @@ blurb: "Ensuring employees and agents alike are safe from social engineering att
 tech: ["C#", ".NET", "AI Engineering"]
 award: "Microsoft AI Hackathon · 2nd place"
 featured: true
-image: "/images/sert-preview.png"
+image: "/images/sert-preview.webp"
 links:
   - label: "GitHub"
     url: "https://github.com/maxlbchung/vslhq26-maxlbchung"
