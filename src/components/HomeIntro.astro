@@ -52,7 +52,10 @@
     const { signal } = events;
     document.addEventListener("libo:modeswap", finish, { signal });
     document.addEventListener("astro:before-swap", finish, { signal });
-    window.addEventListener("resize", finish, { signal });
+    // Only a width change moves the boxes. Phones also fire resize while
+    // scrolling, when the address bar collapses and changes the height.
+    const startWidth = innerWidth;
+    window.addEventListener("resize", () => innerWidth !== startWidth && finish(), { signal });
 
     const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
     const play = (ms: number, draw: (progress: number) => void) =>
@@ -227,10 +230,12 @@
   if (
     dancer &&
     html.classList.contains("boot") &&
-    scrollY < innerHeight / 2 && // a reload further down just shows the page
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
-    intro(dancer);
+    const about = document.querySelector(".hero ~ .about");
+    if (about && about.getBoundingClientRect().bottom > 0) intro(dancer);
+    // a reload scrolled past the intro shows the page at once, with no CSS delay
+    else html.classList.remove("boot");
   }
 </script>
 
