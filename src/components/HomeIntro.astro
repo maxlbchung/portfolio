@@ -3,19 +3,21 @@
  * Home intro, second half: how everything below the hero arrives once the
  * dancer has landed (HeroAnimation.astro). Full page loads only.
  *
- *   AI mode    — a terminal cursor types each box in two passes, both left to
- *                right and line by line: the empty card, then its contents.
+ *   AI mode    — each card opens rightward from a thin line, then a terminal
+ *                cursor types its contents, left to right and line by line.
  *   games mode — each box blinks in behind flat grey flashes.
  *
- * It only draws overlays on top of the real page (covers, cursor, flashes), so the page's own markup is never touched. Without this script the
+ * It only draws overlays on top of the real page (frames, covers, cursor, flashes), so the page's own markup is never touched. Without this script the
  * CSS in HomeContent.astro still reveals everything on schedule.
  */
 ---
 
 <script>
   const PAUSE = 1000; // ms between the dancer landing and the first box
-  const CARD_SPEED = 8000; // first pass, the empty card, px per second
-  const TYPE_SPEED = 2200; // second pass, its contents, px per second
+  const OPEN_MS = 700; // an empty card opening from a line to full width
+  const OPEN_EASE = "cubic-bezier(0.7, 0, 0.15, 1)"; // slow start, long soft landing
+  const TYPE_SPEED = 2200; // typing a card's text, px per second
+  const ENTRY_SPEED = 8000; // typing a whole project card, px per second
   const FLASH_MS = 320; // one box's grey blinks (matches the CSS below)
   const FLASH_STAGGER = 120; // ms between boxes
 
@@ -111,7 +113,7 @@
       return finish();
     }
 
-    // ── AI: two typing passes per box ───────────────────────────────────
+    // ── AI: open each card, then type its contents ──────────────────────
     const cursor = add("intro-cursor", { left: 0, top: 0, width: 0, height: 0 });
     let cell = 0;
     const sizeCursor = (el: Element) => {
@@ -147,26 +149,37 @@
       };
     };
 
-    // Splits a box into text-height rows. grow widens it past the border to
-    // take in the + corners (negative stays inside the border).
-    const rowsOf = (el: HTMLElement, grow: number): Box[] => {
+    // Splits the inside of a card (within its border) into text-height rows.
+    const rowsOf = (el: HTMLElement): Box[] => {
       const { left, top, width, height } = boxOf(el.getBoundingClientRect());
-      const full = height + grow * 2;
+      const full = height - 2;
       const count = Math.max(1, Math.round(full / (cell * 2.75)));
       return Array.from({ length: count }, (_, i) => ({
-        left: left - grow,
-        top: top - grow + (i * full) / count,
-        width: width + grow * 2,
+        left: left + 1,
+        top: top + 1 + (i * full) / count,
+        width: width - 2,
         height: full / count + (i < count - 1 ? 1 : 0), // overlap hides seams
       }));
     };
 
-    const typeCard = async (el: HTMLElement, contents: Box[], speed = TYPE_SPEED) => {
-      const typeContents = cover(contents, "var(--bg-raised)", speed);
-      const typeEmptyCard = cover(rowsOf(el, 8), "var(--bg)", CARD_SPEED);
+    // An empty stand-in card opens rightward from a thin line, then the real
+    // one takes its place with its contents covered, ready to be typed.
+    const typeCard = async (el: HTMLElement, contents: () => Box[], speed = TYPE_SPEED) => {
+      cursor.style.visibility = "hidden";
+      const box = boxOf(el.getBoundingClientRect());
+      const frame = add("card intro-frame", box);
+      await frame.animate([{ width: "2px" }, { width: `${box.width}px` }], {
+        duration: OPEN_MS,
+        easing: OPEN_EASE,
+      }).finished;
+      if (signal.aborted) return;
+      const lines = contents();
+      const typeContents = cover(lines, "var(--bg-raised)", speed);
       layer.append(cursor); // keep it above the covers
       show(el);
-      await typeEmptyCard();
+      frame.remove();
+      if (lines[0]) moveCursor(lines[0].left, lines[0].top + lines[0].height / 2);
+      cursor.style.visibility = "";
       await typeContents();
     };
 
@@ -197,14 +210,13 @@
     await wait(PAUSE);
     cursor.classList.remove("blink");
 
-    const inside = boxOf(toggle.getBoundingClientRect());
-    inside.left += 1;
-    inside.top += 1;
-    inside.width -= 2;
-    inside.height -= 2;
+    const inside = () => {
+      const { left, top, width, height } = boxOf(toggle.getBoundingClientRect());
+      return [{ left: left + 1, top: top + 1, width: width - 2, height: height - 2 }];
+    };
     const steps = [
-      () => typeCard(toggle, [inside]),
-      () => typeCard(about, textLines(about)),
+      () => typeCard(toggle, inside),
+      () => typeCard(about, () => textLines(about)),
       () => {
         const parts = [...heading.children].map((c) => boxOf(c.getBoundingClientRect()));
         const typeHeading = cover(parts, "var(--bg)", TYPE_SPEED);
@@ -215,7 +227,7 @@
       ...cards.map((card) => async () => {
         // nobody sees cards below the fold being typed, so don't wait on them
         if (card.getBoundingClientRect().top < innerHeight - 60) {
-          await typeCard(card, rowsOf(card, -1), CARD_SPEED);
+          await typeCard(card, () => rowsOf(card), ENTRY_SPEED);
         }
         show(card);
       }),
@@ -248,6 +260,10 @@
     z-index: 10;
   }
   .intro-layer > * {
+    position: absolute;
+  }
+  .intro-layer > .intro-frame {
+    padding: 0;
     position: absolute;
   }
   .intro-cursor {
