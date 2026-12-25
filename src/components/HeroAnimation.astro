@@ -52,11 +52,12 @@ import { cols, grids, rows, toAscii } from "@/data/hero-animation";
     width: var(--px-width);
   }
 
-  /* Home intro, beat 1: the dancer pops up from behind its own ground line.
+  /* Home intro: the dancer pops up from behind its own ground line.
      Every frame lasts the same 62.5ms; he eases out by
      moving fewer whole cells each time: 6, 4, 3, 2, 1. He holds frame
      one, and the script starts the dance from it when he lands.
-     The rest of the sequence is in HomeContent.astro. */
+     html.boot limits it to full page loads; html.mode-swap cancels it so
+     flipping the switch never replays it. */
   @media (prefers-reduced-motion: no-preference) {
     html.boot:not(.mode-swap) .dancer {
       clip-path: inset(-100vh -100vw -0.1em);
