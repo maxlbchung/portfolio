@@ -226,7 +226,8 @@ const entryImages = [...new Set(entries.flatMap(({ data }) => (data.image ? [ima
       page.then((html) => html === null && pages.delete(pathname));
     }
   };
-  preloadPages();
+  // on a full load this fires after the window's load event, so the first
+  // page's own text, fonts and intro never compete with the preload
   document.addEventListener("astro:page-load", preloadPages);
 
   document.addEventListener("astro:before-preparation", (event) => {
