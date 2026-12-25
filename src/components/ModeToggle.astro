@@ -57,24 +57,6 @@
     border-width: 3px;
     box-shadow: var(--shadow-card);
   }
-  /* pixel squares centered on the other two corners */
-  html[data-mode="games"] .toggle::before,
-  html[data-mode="games"] .toggle::after {
-    background: var(--text);
-    content: "";
-    height: 11px;
-    position: absolute;
-    width: 11px;
-  }
-  /* -7px = half the square plus half the 3px border */
-  html[data-mode="games"] .toggle::before {
-    right: -7px;
-    top: -7px;
-  }
-  html[data-mode="games"] .toggle::after {
-    bottom: -7px;
-    left: -7px;
-  }
 
   /* the thumb — an accent card sitting on the active side (no slide;
      the mode-swap sweep is the transition) */
@@ -106,6 +88,23 @@
   html[data-mode="ai"] .thumb::after {
     content: "]";
     right: 0.35rem;
+  }
+  /* pixel squares inside two of the thumb's corners in games mode */
+  html[data-mode="games"] .thumb::before,
+  html[data-mode="games"] .thumb::after {
+    background: var(--accent-contrast);
+    content: "";
+    height: 6px;
+    position: absolute;
+    width: 6px;
+  }
+  html[data-mode="games"] .thumb::before {
+    right: 6px;
+    top: 6px;
+  }
+  html[data-mode="games"] .thumb::after {
+    bottom: 6px;
+    left: 6px;
   }
   .opt {
     align-items: center;
