@@ -24,7 +24,9 @@ JS for the toggle and the canvas effects:
 Client-side navigations in AI mode type the page title out with a solid
 cursor that starts blinking when done; pages otherwise cut in with no fade.
 On a full load of the home page the dancer pops up from its ground line
-(`HeroAnimation.astro`). Everything else is there from the first paint.
+(`HeroAnimation.astro`). Everything else is there from the first paint. All
+effects respect `prefers-reduced-motion` (the sweep falls back to a cross-fade;
+typing is skipped).
 
 ## Editing the themes
 
