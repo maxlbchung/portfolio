@@ -190,13 +190,79 @@ const entryImages = [...new Set(entries.flatMap(({ data }) => (data.image ? [ima
     if (!document.hidden) startFaviconAnimation();
   }
 
+  // ── Page preload ─────────────────────────────────────────────────────
+  // Keep the HTML of every linked page in memory and hand it straight to the
+  // router, so a click never waits on the network. Pages are static, so the
+  // query string doesn't matter to the cache.
+  const pages = new Map<string, Promise<string | null>>();
+  const warmedStyles = new Set<string>();
+  const { connection: network } = navigator as Navigator & { connection?: { saveData?: boolean } };
+
+  const fetchPage = async (path: string): Promise<string | null> => {
+    try {
+      const response = await fetch(path);
+      const isHtml = response.headers.get("content-type")?.startsWith("text/html");
+      if (!response.ok || response.redirected || !isHtml) return null;
+      const html = await response.text();
+      // warm the stylesheets this page needs that the current one lacks
+      for (const [, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) {
+        if (!href || warmedStyles.has(href) || document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) continue;
+        warmedStyles.add(href);
+        fetch(href).catch(() => {});
+      }
+      return html;
+    } catch {
+      return null;
+    }
+  };
+
+  const preloadPages = () => {
+    if (network?.saveData) return;
+    for (const { origin, pathname } of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+      if (origin !== location.origin || /\.\w+$/.test(pathname) || pages.has(pathname)) continue;
+      const page = fetchPage(pathname);
+      pages.set(pathname, page);
+      // forget failures so the next page load can retry them
+      page.then((html) => html === null && pages.delete(pathname));
+    }
+  };
+  preloadPages();
+  document.addEventListener("astro:page-load", preloadPages);
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    const page = event.formData ? undefined : pages.get(event.to.pathname);
+    if (!page) return;
+    const loadFromNetwork = event.loader;
+    event.loader = async () => {
+      const html = await page;
+      if (html === null) return loadFromNetwork();
+      const next = new DOMParser().parseFromString(html, "text/html");
+      next.querySelectorAll("noscript").forEach((element) => element.remove());
+      event.newDocument = next;
+      // wait for any stylesheet not on this page yet, to avoid an unstyled flash
+      await Promise.all(
+        [...next.querySelectorAll<HTMLLinkElement>('head link[rel="stylesheet"]')].map((sheet) => {
+          const href = sheet.getAttribute("href")!;
+          if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) return;
+          return new Promise((resolve) => {
+            const link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "style";
+            link.href = href;
+            link.onload = link.onerror = resolve;
+            document.head.append(link);
+          });
+        }),
+      );
+    };
+  });
+
   // ── Image preload ────────────────────────────────────────────────────
   // Once the first page has loaded, fetch every entry image so later page
   // swaps show them at once. Client-side swaps keep the same document, so
   // holding the Image objects on window keeps them in its memory cache.
   window.addEventListener("load", () => {
-    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (connection?.saveData) return;
+    if (network?.saveData) return;
     const urls: string[] = JSON.parse(document.body.dataset.entryImages ?? "[]");
     Object.assign(window, {
       entryImages: urls.map((url) => {
@@ -307,8 +373,7 @@ const entryImages = [...new Set(entries.flatMap(({ data }) => (data.image ? [ima
   });
 
   // ── Stale-deploy guards ───────────────────────────────────────────────
-  // GitHub Pages caches HTML for ~10 minutes and prefetchAll caches every
-  // page eagerly, so right after a redeploy the browser can mix pages from
+  // The page preload above keeps HTML in memory for the whole visit, so right after a redeploy the browser can mix pages from
   // two builds. Two checks after each load/swap, each reloading at most
   // once per URL (a reload revalidates the document and picks up the
   // fresh deploy):

@@ -2,6 +2,8 @@
   "name": "portfolio",
   "compatibility_date": "2026-09-05",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    // serve /projects directly, instead of redirecting to /projects/
+    "html_handling": "drop-trailing-slash"
   }
 }

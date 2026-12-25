@@ -10,8 +10,8 @@ export default defineConfig({
   site: "https://libo.dev",
   base: "/",
   trailingSlash: "never",
-  // Prefetch every internal link as soon as a page loads (the intro plays
-  // over it), so page swaps are instant.
-  prefetch: { prefetchAll: true, defaultStrategy: "load" },
+  // Off on purpose: Layout.astro keeps prefetched pages in memory instead.
+  // The browser's prefetch cache still revalidates over the network on click.
+  prefetch: false,
   integrations: [icon()],
 });

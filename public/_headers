@@ -7,3 +7,7 @@
 /robots.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
+
+# content-hashed filenames, safe to cache forever
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
