@@ -12,7 +12,7 @@ const newestFirst = (entries: Entry[]) => entries.sort((a, b) => b.data.date.loc
 
 // `type` is the ?type= value; each collection keeps its own detail-page URLs.
 const sections = [
-  { type: "ai", label: "AI & Software", path: "/projects", entries: newestFirst(await getCollection("projects")) },
+  { type: "ai", label: "AI", path: "/projects", entries: newestFirst(await getCollection("projects")) },
   { type: "games", label: "Games", path: "/games", entries: newestFirst(await getCollection("games")) },
   { type: "jams", label: "Game Jams", path: "/jams", entries: newestFirst(await getCollection("jams")) },
 ];
