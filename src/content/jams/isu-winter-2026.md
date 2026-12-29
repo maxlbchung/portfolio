@@ -16,4 +16,4 @@ links:
     icon: "simple-icons:youtube"
 ---
 
-Raise your hands in front of your webcam and survive the storm — a computer-vision-powered first-person shooter where an open hand aims, a closed fist shoots, and reopening reloads.
+Raise your hands in front of your webcam and survive the storm: a computer-vision-powered first-person shooter where an open hand aims, a closed fist shoots, and reopening reloads.

@@ -3,20 +3,20 @@
     {
       "school": "University of British Columbia",
       "place": "Vancouver, BC",
-      "program": "BSc in Cognitive Systems — Computational Intelligence",
-      "date": "Sept 2025 — Present"
+      "program": "BSc in Cognitive Systems: Computational Intelligence",
+      "date": "Sept 2025 - Present"
     },
     {
       "school": "Bellevue College",
       "place": "Bellevue, WA",
       "program": "Dual enrollment with Redmond High School",
-      "date": "Sept 2024 — June 2025"
+      "date": "Sept 2024 - June 2025"
     }
   ],
   "honors": [
     "Microsoft Excellence in AI Innovation Award",
     "Unity Certified Programmer",
-    "Washington State Seal of Biliteracy — Mandarin & Spanish"
+    "Washington State Seal of Biliteracy: Mandarin & Spanish"
   ],
   "stack": {
     "Languages": [

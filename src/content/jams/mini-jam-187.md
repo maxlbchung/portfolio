@@ -13,4 +13,4 @@ links:
     icon: "simple-icons:itchdotio"
 ---
 
-72 hours, solo. A platformer puzzle shooter where health and energy are one resource — every action comes at a cost.
+72 hours, solo. A platformer puzzle shooter where health and energy are one resource: every action comes at a cost.

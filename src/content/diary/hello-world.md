@@ -8,8 +8,8 @@ image: "site-preview.png"
 ---
 This site now exists. It has two personalities, because I do:
 
-- **AI mode** — AI Engineering, workflows, automation.
-- **Games mode** — everything I've shipped as Libo Dev.
+- **AI mode**: AI Engineering, workflows, automation.
+- **Games mode**: everything I've shipped as Libo Dev.
 
 I'm super excited to finally show off this `flashy` site that reflects my interests :3
 
