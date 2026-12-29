@@ -1,7 +1,7 @@
 ---
 title: "Two Toy Tanks"
-date: "2024-12"
-period: "2024"
+date: "2024-07"
+period: "July 2024"
 blurb: "Local multiplayer tanks game"
 tech: ["Unity", "C#"]
 image: "two-toy-tanks-cover.webp"
