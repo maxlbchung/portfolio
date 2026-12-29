@@ -56,7 +56,10 @@ const filters: Props["types"] = [{ type: "all", label: "All", count: total }, ..
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    margin-top: calc(var(--group-gap) * 0.5);
+    /* halves the full gap that whatever comes first below brings along, so the
+       search sits closer to the results than to the title */
+    margin-bottom: calc(var(--group-gap) * -0.5);
+    margin-top: var(--group-gap);
   }
   /* filtering needs JS; without it the page is the full list */
   html:not(.js) .controls {
