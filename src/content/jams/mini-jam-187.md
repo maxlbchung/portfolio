@@ -6,7 +6,7 @@ game: "Duality"
 theme: "Duality"
 blurb: "Duality · Theme: Duality"
 tech: []
-image: "duality-cover-art.png"
+image: "duality-cover-art.webp"
 links:
   - label: "Play in Browser"
     url: "https://libodev.itch.io/duality"

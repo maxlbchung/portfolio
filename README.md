@@ -56,7 +56,8 @@ matching array (order doesn't matter):
 - `featured: true` — on a project or game Markdown entry, shows it on the home page.
 - `image` (optional) — on a project or game, a screenshot shown in the card:
   drop the file in `public/images/` and set `"image": "/images/foo.png"`
-  (full `https://` URLs work too).
+  (full `https://` URLs work too). Every visitor downloads every entry image, so
+  save it as WebP, at most 1000×720, ideally under 50 KB.
 
 Everything else:
 

@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { Icon } from "astro-icon/components";
+import { imageSize } from "@/lib/image-size";
 import { imagePath, withBase } from "@/lib/url";
 
 interface Link { label: string; url: string; icon?: string; }
@@ -27,6 +28,9 @@ const youtubeId = (url: string) => {
   return undefined;
 };
 const youtubeVideo = links.map((link) => youtubeId(link.url)).find(Boolean);
+const size = image ? await imageSize(image) : {};
+// the image's final width (360px tall at most), so its space is reserved while it loads
+const reserved = size.width && size.height ? `width: min(${size.width}px, ${(360 * size.width) / size.height}px)` : undefined;
 const externalLinks = links.filter((link) => !youtubeId(link.url));
 ---
 
@@ -40,7 +44,7 @@ const externalLinks = links.filter((link) => !youtubeId(link.url));
     <div class="video-frame">
       <iframe src={`https://www.youtube-nocookie.com/embed/${youtubeVideo}`} title={`${title} video`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen />
     </div>
-  ) : image && <div class="hero-frame"><img src={imagePath(image)} alt="" /></div>}
+  ) : image && <div class="hero-frame"><img src={imagePath(image)} {...size} style={reserved} alt="" /></div>}
   <article class="prose"><slot /></article>
   {externalLinks.length > 0 && <div class="links">{externalLinks.map((link) => <a class="icon-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.icon && <Icon name={link.icon} size={15} aria-hidden="true" />}{link.label}</a>)}</div>}
 </Layout>

@@ -288,13 +288,18 @@ const entryImages = [...new Set(entries.flatMap(({ data }) => (data.image ? [ima
     if (!h1 || h1.childElementCount > 0) return; // plain-text titles only (the home title never types)
     const full = h1.textContent ?? "";
     if (!full) return;
+    // hold the full title's height, so a wrapping title doesn't push the page down
+    h1.style.minHeight = `${h1.offsetHeight}px`;
     h1.classList.add("typing");
     let i = 0;
     const step = () => {
       i++;
       h1.textContent = full.slice(0, i);
       if (i < full.length) typeTimer = setTimeout(step, 36);
-      else h1.classList.remove("typing");
+      else {
+        h1.classList.remove("typing");
+        h1.style.minHeight = "";
+      }
     };
     h1.textContent = "";
     typeTimer = setTimeout(step, 60);

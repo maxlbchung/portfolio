@@ -5,7 +5,7 @@ period: "May 2026"
 blurb: "Peer-to-peer chess with voice chat and party game modes. Six flavors of chess played browser-to-browser over WebRTC. No accounts, no server in the middle of your game."
 tech: ["TypeScript"]
 featured: true
-image: "chessicles-preview.png"
+image: "chessicles-preview.webp"
 links:
   - label: "Play in Browser"
     url: "https://chessicles.me/"

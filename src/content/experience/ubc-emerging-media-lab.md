@@ -4,7 +4,7 @@ date: "2026-08"
 period: "August 2026 — Present"
 blurb: "UBC Emerging Media Lab"
 tech: ["Unity", "C#", "AWS", "LLM Skills"]
-image: "EML-logo.jpg"
+image: "EML-logo.webp"
 ---
 Building emerging-media software in collaboration with faculty.
 
