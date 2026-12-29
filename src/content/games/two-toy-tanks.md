@@ -4,6 +4,7 @@ date: "2024-12"
 period: "2024"
 blurb: "Local multiplayer tanks game"
 tech: ["Unity", "C#"]
+image: "two-toy-tanks-cover.webp"
 links:
   - label: "Play on itch.io"
     url: "https://libodev.itch.io/two-toy-tanks"
