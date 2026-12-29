@@ -1,7 +1,7 @@
 ---
 title: "Skill Optimization Research"
 date: "2026-05"
-period: "May 2026 — August 2026"
+period: "May 2026 - August 2026"
 blurb: "Anant Sahai, Qualcomm Chair Professor of EECS at UC Berkeley"
 tech: ["AI Engineering", "Agent Orchestration", "LLM Skills"]
 image: "/images/ai-research-logo.webp"

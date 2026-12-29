@@ -1,7 +1,7 @@
 ---
 title: "Reodite · Student Success Tools"
 date: "2026-05"
-period: "May 2026 — Present"
+period: "May 2026 - Present"
 image: "reodite-logo.webp"
 blurb: "General student success tools, all in one platform. Built to assist with course registration, degree planning, fostering community, campus engagement, and student finances."
 tech: ["Python", "TypeScript", "React", "Vite", "AWS"]
