@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { title, period, blurb, jam, theme, tech = [], award, image, href } = Astro.props;
-const jamLine = [jam, theme && `Theme: ${theme}`].filter(Boolean).join(" · ");
+const jamLine = [jam, theme].filter(Boolean).join(" · ");
 const imageSrc = image && imagePath(image);
 const size = image ? await imageSize(image) : {};
 const techIcons: Record<string, string> = {

@@ -27,7 +27,7 @@ interface Props {
 }
 
 const { entry, backPath, backLabel } = Astro.props;
-const jamLine = [entry.jam, entry.theme && `Theme: ${entry.theme}`].filter(Boolean).join(" · ");
+const jamLine = [entry.jam, entry.theme].filter(Boolean).join(" · ");
 ---
 
 <DetailPage
