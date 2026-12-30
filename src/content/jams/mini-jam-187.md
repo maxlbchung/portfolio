@@ -1,10 +1,10 @@
 ---
-title: "Mini Jam 187"
+title: "Duality"
 date: "2025-06"
 period: "June 2025"
-game: "Duality"
+jam: "Mini Jam 187"
 theme: "Duality"
-blurb: "Duality · Theme: Duality"
+blurb: "A platformer puzzle shooter where health and energy are one resource: every action comes at a cost."
 tech: []
 image: "duality-cover-art.webp"
 links:

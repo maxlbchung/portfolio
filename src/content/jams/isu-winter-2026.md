@@ -1,10 +1,10 @@
 ---
-title: "Illinois State University Winter Game Jam"
+title: "Stuck at Sea"
 date: "2026-01"
 period: "January 2026"
-game: "Stuck at Sea"
+jam: "Illinois State University Winter Game Jam"
 theme: "Weather the Storm"
-blurb: "Stuck at Sea · Theme: Weather the Storm"
+blurb: "A computer-vision-powered first-person shooter where you raise your hands in front of your webcam to survive the storm."
 tech: []
 image: "weather-the-storm.webp"
 links:

@@ -8,6 +8,7 @@ interface Props {
   title: string;
   period?: string;
   blurb?: string;
+  jam?: string;
   theme?: string;
   tech?: string[];
   award?: string;
@@ -15,7 +16,8 @@ interface Props {
   href: string;
 }
 
-const { title, period, blurb, theme, tech = [], award, image, href } = Astro.props;
+const { title, period, blurb, jam, theme, tech = [], award, image, href } = Astro.props;
+const jamLine = [jam, theme && `Theme: ${theme}`].filter(Boolean).join(" · ");
 const imageSrc = image && imagePath(image);
 const size = image ? await imageSize(image) : {};
 const techIcons: Record<string, string> = {
@@ -50,7 +52,7 @@ const techIcons: Record<string, string> = {
     </div>
     {award && <p class="award"><Icon name="carbon:trophy" size={16} aria-hidden="true" /><span>{award}</span></p>}
     {blurb && <p class="blurb">{blurb}</p>}
-    {theme && <p class="theme">Theme: {theme}</p>}
+    {jamLine && <p class="theme">{jamLine}</p>}
     {tech.length > 0 && <div class="tech">{tech.map((t) => <span class="chip"><Icon name={techIcons[t] ?? "carbon:tag"} size={14} aria-hidden="true" />{t}</span>)}</div>}
   </div>
 </a>
@@ -90,7 +92,7 @@ const techIcons: Record<string, string> = {
   }
 
   .blurb { margin: 0; }
-  .theme { color: var(--accent-2); margin: 0; }
+  .theme { color: var(--accent-2); margin: auto 0 0; }
 
   .tech {
     display: flex;
@@ -100,7 +102,9 @@ const techIcons: Record<string, string> = {
   }
   .tech .chip { align-items: center; display: inline-flex; gap: 0.35rem; }
 
-  .preview:hover h2::after { content: " «"; }
+  /* always takes up its space, so showing it on hover never rewraps the date */
+  h2::after { content: "\00a0«"; visibility: hidden; }
+  .preview:hover h2::after { visibility: visible; }
   @media (max-width: 700px) {
     .entry {
       grid-template-columns: minmax(0, 1fr);

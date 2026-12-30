@@ -46,7 +46,8 @@ Projects, games, experience, and diary entries live in Markdown collections unde
 holds the preview metadata and links, while the body holds the full entry.
 
 Smaller sections stay in `src/data/content.json`: videos, education, honors,
-and the skills chips. Jams are Markdown entries in `src/content/jams/`. To add
+and the skills chips. Jams are Markdown entries in `src/content/jams/`
+(`title` is the game's name; `jam` and `theme` show at the bottom of the card). To add
 one of the JSON sections, append an object to its
 matching array (order doesn't matter):
 
